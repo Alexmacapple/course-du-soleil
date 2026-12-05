@@ -12,7 +12,7 @@
 - [x] Écart de convention IMCCE / adhan-js mesuré : différence de définition (centre contre bord supérieur)
 - [x] Jeu de cas test (7 lieux, 6 dates) avec références IMCCE et adhan-js
 - [x] Moteur Meeus en TypeScript, étapes exposées, développé en TDD : 570 tests, test négatif rouge
-- [ ] Décision d'Alex : mode `si-inexistant` (Q4, défaut actuel) ou `plafond` (adhan-js, PrayTimes) ; mesure des sauts à 17° et plus dans `contraintes.md`
+- [x] Décision d'Alex (2026-12-05) : mode `plafond` par défaut, comme adhan-js et PrayTimes
 
 ## Goal 2 : application
 
@@ -20,7 +20,7 @@
 - [x] PWA hors ligne, cinq écrans : `docs/rapport-validation-application.md`
 - [x] Contrôle d'accessibilité sur rendu réel (accesslint, contrastes calculés, clavier)
 - [ ] Test VoiceOver de l'écran Aujourd'hui : attend l'accord explicite d'Alex
-- [x] Contre-audit indépendant (Fable et ShipGuard), puis corrections : `docs/rapport-contre-audit.md`, commit `039b4e7` sur la branche `fix/contre-audit`
+- [x] Contre-audit indépendant (Fable et ShipGuard), puis corrections : `docs/rapport-contre-audit.md`, commits `039b4e7` et `d959b0b` sur `main`
 - [ ] Conditions de réutilisation des données IMCCE de test, avant tout dépôt public
 - [ ] Confirmer les décisions prises pendant le contre-audit (`contraintes.md`, dernière section)
 - [ ] Création du dépôt GitHub public et de GitHub Pages (après accord d'Alex)

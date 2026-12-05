@@ -94,7 +94,7 @@ Source : `docs/rapport-validation-moteur.md`.
 - L'IMCCE (Miriade `rts`, paramètre `-body=11`, observateur « longitude latitude altitude ») répond pour 2026 malgré sa documentation.
 - L'IMCCE date le lever et le coucher au centre du Soleil (−36,6′). Les horaires de prière gardent le bord supérieur (−50′) : Chourouq et Maghrib diffèrent de 1 à 3 min du lever et du coucher publiés par l'IMCCE.
 - adhan-js NorthAmerica ajoute 1 min à Dhohr et prend la déclinaison de 0 h UT pour l'Asr : à neutraliser ou à recalculer dans toute comparaison.
-- Mode d'application de la règle de haute latitude (`si-inexistant` contre `plafond`) : jusqu'à 71 min d'écart au solstice à Dunkerque. Décision d'Alex en attente ; `si-inexistant` par défaut.
+- Mode d'application de la règle de haute latitude (`si-inexistant` contre `plafond`) : jusqu'à 71 min d'écart au solstice à Dunkerque. Décision d'Alex du 2026-12-05 : `plafond` par défaut (voir la section du contre-audit).
 
 ## Points à vérifier au démarrage du goal 2
 
@@ -122,4 +122,4 @@ Prises par Claude pendant les corrections, réversibles, à confirmer par Alex.
 - Saisie d'une date au clavier : appliquée à Entrée ou à la sortie du champ. Chrome relance la saisie du segment à chaque modification du DOM voisin, ce qui rendait la saisie impossible.
 - Terres australes : Crozet en `Indian/Reunion` (UTC+4, source base tz) ; Îles Éparses en `Indian/Mayotte` (UTC+3, hypothèse) ; Terre-Adélie placée à la base Dumont-d'Urville.
 - Données IMCCE de test : conditions de réutilisation non vérifiées, bloquant pour un dépôt public (`docs/sources-et-licences.md`).
-- Mode « si-inexistant » (défaut) : avec une méthode à 17° ou plus, Fajr ou Isha saute de 70 à 96 min d'un jour au suivant en métropole (mesure Fable, I5) ; aucun saut avec ISNA 15°. Pèse dans la décision d'Alex sur le mode par défaut.
+- Mode par défaut à haute latitude : `plafond`, décision d'Alex du 2026-12-05 (remplace le choix initial Q4). Raison : en mode « si-inexistant », avec une méthode à 17° ou plus, Fajr ou Isha saute de 70 à 96 min d'un jour au suivant en métropole (mesure Fable, I5 ; Paris avec la Ligue islamique mondiale : Fajr 01:55 le 12 juin, 03:25 le 13). Conséquence acceptée : en été dans la moitié nord, Fajr et Isha affichés sont estimés même quand l'heure astronomique existe, y compris avec ISNA 15° (Paris le 21 juin : 28 min d'écart, Dunkerque 71 min). « Si-inexistant » reste disponible dans les réglages.

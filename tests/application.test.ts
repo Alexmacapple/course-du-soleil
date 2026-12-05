@@ -109,6 +109,12 @@ describe('libellés de la règle de haute latitude (z04-002, z04-003, z04-011)',
     expect(t).toContain('18/60');
     expect(t).toContain('17/60');
   });
+  it('le mode plafond est le mode par défaut, coché et signalé comme tel', () => {
+    const h = ecranReglages(etat()).html;
+    expect(h).toMatch(/value="plafond"[^>]*checked/);
+    expect(h).not.toMatch(/value="si-inexistant"[^>]*checked/);
+    expect(texte(ecranReglages(etat()))).toMatch(/PrayTimes\) \(par défaut\)/);
+  });
   it('l’aide du mode plafond n’avance pas un chiffre propre à ISNA', () => {
     expect(texte(ecranReglages(etat()))).not.toContain('28 minutes');
   });
@@ -185,12 +191,14 @@ describe('écran Aujourd’hui (z04-008, z04-016)', () => {
 
 describe('constats propres au contre-audit Fable', () => {
   it('I3 : à 0 h 05 le 21 juin à Paris, la prochaine prière est l’Isha de la veille', () => {
-    const isha20 = calculerHoraires(paris, '2026-06-20').horaires.isha.arrondi;
+    // Mode « si-inexistant » : l'Isha astronomique de juin tombe après minuit (en mode plafond, avant).
+    const reglages = { applicationHauteLatitude: 'si-inexistant' } as const;
+    const isha20 = calculerHoraires(paris, '2026-06-20', reglages).horaires.isha.arrondi;
     const maintenant = Date.UTC(2026, 5, 20, 22, 5);
     expect(isha20).toBeGreaterThan(maintenant);
-    const p = prochaineDepuis(paris, '2026-06-21', {}, maintenant);
+    const p = prochaineDepuis(paris, '2026-06-21', reglages, maintenant);
     expect(p).toEqual({ cle: 'isha', instant: isha20, veille: true });
-    expect(compteARebours(etat({ date: '2026-06-21' }), maintenant, 'Europe/Paris')).toContain('Isha de la veille');
+    expect(compteARebours(etat({ date: '2026-06-21', reglages }), maintenant, 'Europe/Paris')).toContain('Isha de la veille');
   });
   it('I3 : en journée, prochaine prière du jour', () => {
     const p = prochaineDepuis(paris, '2026-06-21', {}, Date.UTC(2026, 5, 21, 10));

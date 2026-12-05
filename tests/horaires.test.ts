@@ -32,8 +32,8 @@ describe('calculerHoraires', () => {
     expect(Object.keys(h).sort()).toEqual([...CLES_HORAIRES].sort());
   });
 
-  it('should use 15 degrees by default and mark Paris times as astronomical', () => {
-    const jour = calculerHoraires(paris, '2026-06-21');
+  it('should use 15 degrees by default and mark Paris times as astronomical outside summer', () => {
+    const jour = calculerHoraires(paris, '2026-03-20');
     expect(jour.reglages.methode).toBe('isna');
     for (const cle of CLES_HORAIRES) expect(jour.horaires[cle].statut).toBe('astronomique');
   });
@@ -130,13 +130,22 @@ describe('hautes latitudes', () => {
     expect(horaires.maghrib.statut).toBe('astronomique');
   });
 
-  it('should keep Fajr astronomical in Paris in default mode but cap it in ceiling mode', () => {
+  it('should cap Fajr in Paris in default (ceiling) mode but keep it astronomical in « si-inexistant » mode', () => {
     const defaut = calculerHoraires(paris, '2026-06-21').horaires.fajr;
-    const plafond = calculerHoraires(paris, '2026-06-21', { applicationHauteLatitude: 'plafond' }).horaires.fajr;
-    expect(defaut.statut).toBe('astronomique');
-    expect(plafond.statut).toBe('estime');
-    expect(plafond.instant).toBeGreaterThan(defaut.instant);
+    const siInexistant = calculerHoraires(paris, '2026-06-21', { applicationHauteLatitude: 'si-inexistant' }).horaires.fajr;
+    expect(defaut.statut).toBe('estime');
+    expect(siInexistant.statut).toBe('astronomique');
+    expect(defaut.instant).toBeGreaterThan(siInexistant.instant);
   });
+
+  // Décision d'Alex du 2026-12-05 (I5) : pas de saut de 70 à 96 min d'un jour à l'autre avec une méthode à 18°.
+  for (const [veille, jour] of [['2026-06-12', '2026-06-13'], ['2026-06-30', '2026-07-01']] as const) {
+    it(`should not jump between ${veille} and ${jour} in Paris with MWL 18° by default`, () => {
+      const a = calculerHoraires(paris, veille, { methode: 'mwl' }).horaires.fajr.instant;
+      const b = calculerHoraires(paris, jour, { methode: 'mwl' }).horaires.fajr.instant;
+      expect(Math.abs(b - a - 86_400_000) / 60_000).toBeLessThan(5);
+    });
+  }
 
   for (const date of ['2026-06-21', '2026-12-21']) {
     it(`should resolve Tromsø ${date} with the nearest latitude, without NaN`, () => {

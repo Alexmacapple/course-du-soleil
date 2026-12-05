@@ -20,9 +20,11 @@ export type Reglages = {
   asr: 'chafiite' | 'hanafite';
   regleHauteLatitude: RegleHauteLatitude;
   /**
-   * « si-inexistant » (décision Q4) : la règle ne remplace que l'horaire qui
-   * n'existe pas. « plafond » (adhan-js, PrayTimes) : elle le remplace aussi
-   * quand il tombe au-delà de la limite.
+   * « plafond » (défaut, décision d'Alex du 2026-12-05, comme adhan-js et
+   * PrayTimes) : la règle remplace aussi l'horaire qui tombe au-delà de la
+   * limite, ce qui évite les sauts de 70 à 96 min d'un jour à l'autre avec une
+   * méthode à 17° ou plus. « si-inexistant » (choix initial Q4) : elle ne
+   * remplace que l'horaire qui n'existe pas.
    */
   applicationHauteLatitude: 'si-inexistant' | 'plafond';
   /** Nuit servant à la règle de Fajr : « precedente » (la nuit que Fajr termine) ou « suivante » (adhan-js). */
@@ -35,7 +37,7 @@ export const REGLAGES_PAR_DEFAUT: Reglages = {
   methode: 'isna',
   asr: 'chafiite',
   regleHauteLatitude: 'angle',
-  applicationHauteLatitude: 'si-inexistant',
+  applicationHauteLatitude: 'plafond',
   nuitPourFajr: 'precedente',
   imsakMinutes: 10,
   ajustementsMinutes: {},

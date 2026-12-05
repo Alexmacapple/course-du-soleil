@@ -24,7 +24,7 @@ Deux contre-audits indépendants ont relevé 3 bloquants, 6 importants et 7 mine
 - I2, application figée sur la veille après minuit : passage de minuit vérifié dans Chrome, horloge simulée du 20 au 21 juin.
 - I3, Isha après minuit : bandeau « Isha de la veille à 0 h 23 » et mention « Tombe le lendemain, après minuit ».
 - I4, saisie de date au clavier : la date s'applique à Entrée ou à la sortie du champ. Chrome, vraies touches : « 15031999 » puis Entrée donne le 15 mars 1999, focus conservé, titre annoncé ; « 25122026 » puis Tab donne le 25 décembre 2026.
-- I5, sauts de 70 à 96 min en mode « si-inexistant » : non corrigé, décision d'Alex (voir `contraintes.md`).
+- I5, sauts de 70 à 96 min en mode « si-inexistant » : corrigé par décision d'Alex du 2026-12-05, `plafond` devient le mode par défaut (voir `contraintes.md`).
 - I6, 5 falsifications sur 11 non détectées : tests de règles ajoutés (`tests/regles-contrat.test.ts`), toutes les mutations tuées.
 - M1 à M7 : état stocké validé champ par champ ; Imsak qui suit l'ajustement de Fajr ; recherche (St, Ste, œ, plusieurs codes postaux, mention des 20 premiers résultats) ; bandeau et étiquette cohérents ; heure de l'appareil avec « la veille » ou « le lendemain » ; Isha d'Umm al-Qura depuis le Maghrib affiché ; Terres australes (voir `docs/sources-et-licences.md`).
 

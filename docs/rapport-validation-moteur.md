@@ -55,7 +55,7 @@ Ta décision Q4 dit : la règle de haute latitude s'applique **quand l'horaire n
 - Dunkerque, 21 juin : 71 min plus tard et 71 min plus tôt ;
 - Tromsø, 29 mars : 54 min et 62 min.
 
-Les deux modes sont codés et testés. La valeur par défaut reste `si-inexistant` tant qu'Alex n'a pas tranché.
+Les deux modes sont codés et testés. Décision d'Alex du 2026-12-05 : la valeur par défaut est `plafond` (voir `contraintes.md`).
 
 ## Limites
 

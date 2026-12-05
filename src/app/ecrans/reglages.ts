@@ -94,10 +94,10 @@ export function ecranReglages(etat: Etat): Brut {
         'applicationHauteLatitude',
         'Application de cette règle (sans effet avec la latitude la plus proche)',
         [
-          { valeur: 'si-inexistant', libelle: 'Seulement quand l’horaire n’existe pas (par défaut)' },
-          { valeur: 'plafond', libelle: 'Aussi quand l’horaire tombe au-delà de la limite (usage d’adhan et PrayTimes)', aide: 'En été aux latitudes de la France, Fajr devient plus tardif et Isha plus précoce ; l’écart dépend de la méthode, voir l’écran Comparaison.' },
+          { valeur: 'si-inexistant', libelle: 'Seulement quand l’horaire n’existe pas' },
+          { valeur: 'plafond', libelle: 'Aussi quand l’horaire tombe au-delà de la limite (usage d’adhan et PrayTimes) (par défaut)', aide: 'En été aux latitudes de la France, Fajr devient plus tardif et Isha plus précoce ; l’écart dépend de la méthode, voir l’écran Comparaison.' },
         ],
-        r.applicationHauteLatitude ?? 'si-inexistant',
+        r.applicationHauteLatitude ?? 'plafond',
       )}
     </section>
 
