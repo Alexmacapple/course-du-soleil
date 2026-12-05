@@ -1,6 +1,16 @@
 // Lecture des réponses IMCCE enregistrées par scripts/recuperer-references-imcce.mjs.
-import imcce from './imcce-2026.json';
+// Le fichier imcce-2026.json n'est pas versionné : sa reproduction demande
+// l'autorisation de l'IMCCE (docs/sources-et-licences.md). Sans lui, les
+// tests IMCCE sont sautés ; `node scripts/recuperer-references-imcce.mjs` le
+// régénère.
 import lieuxTest from './lieux-test.json';
+
+type FichierImcce = { appels: { lieu: string; date: string; reponse: unknown }[] };
+const fichiers = import.meta.glob<FichierImcce>('./imcce-2026.json', { eager: true, import: 'default' });
+const imcce: FichierImcce = fichiers['./imcce-2026.json'] ?? { appels: [] };
+
+/** Vrai si les réponses IMCCE ont été régénérées localement. */
+export const IMCCE_DISPONIBLE = imcce.appels.length > 0;
 
 export type LieuTest = (typeof lieuxTest.lieux)[number];
 export type EvenementImcce = 'rising' | 'setting' | 'transit-sup' | 'dawn-nautical' | 'dusk-nautical' | 'dawn-astronomical' | 'dusk-astronomical';

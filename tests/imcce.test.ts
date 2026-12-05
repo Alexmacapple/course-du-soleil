@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { passageMeridien, instantAltitude } from '../src/moteur/evenements';
-import { DATES, LIEUX, instantsImcce, plusProcheImcce, transitImcce, type EvenementImcce } from './references/imcce';
+import { DATES, IMCCE_DISPONIBLE, LIEUX, instantsImcce, plusProcheImcce, transitImcce, type EvenementImcce } from './references/imcce';
 
 const TOLERANCE_MS = 60_000;
 /**
@@ -22,7 +22,8 @@ const CAS: Cas[] = [
   { evenement: 'dusk-astronomical', altitude: -18, cote: 'soir' },
 ];
 
-describe('moteur contre IMCCE (Miriade rts, 2026)', () => {
+// Sauté sans le fichier IMCCE non versionné : voir tests/references/imcce.ts.
+describe.skipIf(!IMCCE_DISPONIBLE)('moteur contre IMCCE (Miriade rts, 2026)', () => {
   for (const lieu of LIEUX) {
     for (const date of DATES) {
       it(`should match IMCCE transit within 60 s for ${lieu.id} ${date}`, () => {

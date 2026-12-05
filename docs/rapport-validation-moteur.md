@@ -22,7 +22,7 @@ Les chiffres :
 
 ## Références
 
-- L'IMCCE (service Miriade `rts`) répond pour 2026, alors que sa documentation annonce une plage qui s'arrête au 2024-12-31. Les 42 réponses brutes sont enregistrées avec leur URL et leur date d'appel dans `tests/references/imcce-2026.json` (script `scripts/recuperer-references-imcce.mjs`).
+- L'IMCCE (service Miriade `rts`) répond pour 2026, alors que sa documentation annonce une plage qui s'arrête au 2024-12-31. Les 42 réponses brutes sont enregistrées avec leur URL et leur date d'appel dans `tests/references/imcce-2026.json` (script `scripts/recuperer-references-imcce.mjs`). Ce fichier n'est plus versionné depuis le 2026-12-05 (conditions de l'IMCCE) : le régénérer avec le script.
 - adhan-js 4.4.6 sert de témoin, en dépendance de développement seulement.
 
 ## Écarts de convention, mesurés et expliqués

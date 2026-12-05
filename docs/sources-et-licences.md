@@ -12,7 +12,8 @@ Inventaire des données tierces enregistrées dans le dépôt, à relire avant d
   - les mentions légales de l'IMCCE (https://www.imcce.fr/mentions-legales) permettent d'utiliser ses données « as an example to illustrate documents if the source is clearly identified », mais renvoient toute reproduction de données à une demande d'autorisation (formulaire des mentions légales) et réservent l'usage professionnel ou commercial ;
   - la page Miriade (https://ssp.imcce.fr/webservices/miriade/) ne donne aucune licence, seulement le remerciement « This research has made use of LTE's Miriade VO tool. » ; `ssp.imcce.fr/terms/` répond 404 ;
   - le service voisin OPALE du même laboratoire (LTE, ex-IMCCE) publie ses données sous Licence Ouverte 2.0, ce qui ne s'étend pas à Miriade.
-  Deux issues avant un dépôt public : obtenir l'autorisation écrite du LTE (Observatoire de Paris) avec la licence applicable, ou retirer ce fichier du dépôt public et le régénérer localement avec le script.
+  Décision d'Alex du 2026-12-05 : le fichier est retiré du suivi Git et ignoré (`.gitignore`). Il reste sur le poste de développement ; ailleurs, `node scripts/recuperer-references-imcce.mjs` le régénère. Sans lui, les 294 tests IMCCE sont sautés (affiché dans le résultat de Vitest), les 387 autres passent.
+  **Avant de publier** : les commits antérieurs à ce retrait contiennent encore le fichier. Le dépôt public doit partir d'un historique qui ne le contient pas (nouvel historique à partir de l'état courant, ou réécriture de l'historique), décision à prendre au moment de la publication.
 
 ## Dépendance de test
 

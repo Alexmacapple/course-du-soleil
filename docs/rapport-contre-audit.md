@@ -35,7 +35,7 @@ Deux contre-audits indépendants ont relevé 3 bloquants, 6 importants et 7 mine
 - r1-z04-009 : corrigé le 2026-12-05 ; le groupe est désactivé (`fieldset disabled`) avec la latitude la plus proche. Test de rendu rouge puis vert ; bascule et rechargement vérifiés dans Chrome.
 - r1-z05-004 : corrigé le 2026-12-05 ; Éparses à UTC+3 d'après le décret n° 2017-292 (lu dans une reproduction, pas sur Légifrance).
 - r1-z05-005 : 20 communes retrouvées par reprise point par point (base reconstruite, seules ces 20 altitudes changent) ; 90 restent au niveau de la mer (Pacifique, Terres australes, Clipperton), hors couverture IGN, signalé à l'écran. Relief Copernicus écarté (centres géométriques en montagne).
-- r1-z05-012 : conditions trouvées le 2026-12-05 ; la reproduction des données demande l'autorisation du LTE. Reste bloquant pour un dépôt public, décision d'Alex.
+- r1-z05-012 : conditions trouvées le 2026-12-05 ; la reproduction des données demande l'autorisation du LTE. Fichier retiré du suivi Git (décision d'Alex) ; historique à purger avant publication.
 
 Détail des 66 constats : `visual-tests/_results/audit-results.json` du projet principal (non versionné).
 
