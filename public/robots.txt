@@ -1,0 +1,3 @@
+# Course du Soleil : application publique, tout peut être indexé.
+User-agent: *
+Allow: /
