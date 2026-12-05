@@ -11,3 +11,7 @@
 - 2026-12-05 : dans Chrome, recréer ou modifier le DOM pendant la saisie d'un `input type="date"` relance la saisie du segment et peut faire perdre le focus ; un événement `change` synthétique ne le montre pas. Tester la saisie par de vraies touches.
 - 2026-12-05 : une règle par nom de lieu (« Crozet ») attrape aussi les homonymes de métropole. Borner chaque exception à sa collectivité et comparer la base avant et après reconstruction.
 - 2026-12-05 : un test de repli qui tombe juste au premier pas n'exerce pas la boucle : choisir un cas qui demande plusieurs pas (Tromsø le 25 novembre, deux pas) et le vérifier par mutation.
+- 2026-12-05 : sans `skipWaiting`, une nouvelle version n'apparaît qu'après fermeture de tous les onglets de l'application ; recharger montre l'ancienne. Avant de faire juger un changement visuel à Alex, lui dire de fermer tous les onglets, pas de recharger.
+- 2026-12-05 : `vite preview` en mode SPA rend la page d'accueil avec un code 200 pour toute adresse absente : Lighthouse lit alors robots.txt ou llms.txt comme du HTML. Avec un routage par ancre, `appType: 'mpa'` rend un 404, comme GitHub Pages.
+- 2026-12-05 : retirer une donnée tierce du dépôt, c'est aussi retirer ses reproductions dérivées (mesures qui recopient les heures de référence). Chercher une valeur témoin dans tous les objets de l'historique, avec un témoin positif sur le disque.
+- 2026-12-05 : au survol d'un menu, un second soulignement se lit comme une seconde sélection. Réserver le trait à l'écran courant et signaler le survol par un fond.
