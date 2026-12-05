@@ -1,0 +1,19 @@
+{
+  "lieux": [
+    { "id": "paris", "nom": "Paris", "latitude": 48.8566, "longitude": 2.3522, "fuseau": "Europe/Paris" },
+    { "id": "dunkerque", "nom": "Dunkerque", "latitude": 51.0344, "longitude": 2.3768, "fuseau": "Europe/Paris" },
+    { "id": "marseille", "nom": "Marseille", "latitude": 43.2965, "longitude": 5.3698, "fuseau": "Europe/Paris" },
+    { "id": "saint-denis-reunion", "nom": "Saint-Denis (La Réunion)", "latitude": -20.8823, "longitude": 55.4504, "fuseau": "Indian/Reunion" },
+    { "id": "noumea", "nom": "Nouméa", "latitude": -22.2758, "longitude": 166.458, "fuseau": "Pacific/Noumea" },
+    { "id": "cayenne", "nom": "Cayenne", "latitude": 4.9224, "longitude": -52.3135, "fuseau": "America/Cayenne" },
+    { "id": "tromso", "nom": "Tromsø", "latitude": 69.6492, "longitude": 18.9553, "fuseau": "Europe/Oslo" }
+  ],
+  "dates": [
+    { "date": "2026-03-20", "motif": "équinoxe de mars" },
+    { "date": "2026-03-29", "motif": "passage à l'heure d'été (Europe)" },
+    { "date": "2026-06-21", "motif": "solstice de juin" },
+    { "date": "2026-09-23", "motif": "équinoxe de septembre" },
+    { "date": "2026-10-25", "motif": "retour à l'heure d'hiver (Europe)" },
+    { "date": "2026-12-21", "motif": "solstice de décembre" }
+  ]
+}

@@ -1,0 +1,2 @@
+ -50′ (Meeus, adhan-js) : n=80 min=-193.0 s max=187.0 s |max|=193.0 s moyenne |e|=83.1 s
+ -52,6′ (36,6′ IMCCE + 16′) : n=80 min=-229.3 s max=223.2 s |max|=229.3 s moyenne |e|=99.1 s
