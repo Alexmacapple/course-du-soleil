@@ -10,6 +10,7 @@ import { ecranComparaison } from './ecrans/comparaison';
 import { ecranMois } from './ecrans/mois';
 import { ecranReglages, optionsFuseaux, resultatsRecherche } from './ecrans/reglages';
 import { echapper } from './html';
+import { activerInstallation } from './installation';
 import { fuseauLePlusProche, lieuDepuisCommune, lireAjustement, lireNombreTexte, prochaineDepuis, rechercherCommunes, type Commune } from './presentation';
 
 const fuseauAppareil = Intl.DateTimeFormat().resolvedOptions().timeZone;
@@ -417,6 +418,9 @@ document.addEventListener('visibilitychange', () => {
 });
 
 rendre();
+
+const blocInstallation = document.getElementById('installation');
+if (blocInstallation) activerInstallation(blocInstallation, (message) => annoncerStatut('annonce', message));
 
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
   void navigator.serviceWorker.register('./sw.js').catch(() => undefined);

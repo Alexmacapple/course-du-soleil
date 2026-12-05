@@ -15,10 +15,12 @@ Heures de l'aube au coucher du Soleil, calculées sur l'appareil pour toute lati
 
 ## Installation sur téléphone ou tablette
 
-Ouvrir l'application une fois avec une connexion, puis :
+Ouvrir l'application une fois avec une connexion, puis toucher le bouton « Installer l'application » en bas de page :
 
-- iPhone et iPad : Safari, bouton Partager, « Sur l'écran d'accueil » ;
-- Android : Chrome, « Installer l'application ».
+- Android, et ordinateur avec Chrome ou Edge : la fenêtre d'installation du système s'ouvre ;
+- iPhone et iPad : Apple ne permet pas à un site de s'installer lui-même ; le bouton rappelle les deux gestes dans Safari (Partager, puis « Sur l'écran d'accueil »).
+
+Le bouton n'apparaît que si l'installation est possible, et disparaît une fois l'application installée.
 
 L'application s'ouvre ensuite en plein écran et fonctionne sans connexion. Internet ne sert qu'aux mises à jour.
 

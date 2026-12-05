@@ -733,6 +733,23 @@ legend {
   border-top: 1px solid var(--separateur);
 }
 
+/* L'attribut hidden doit l'emporter sur display: grid. */
+.installation[hidden] {
+  display: none;
+}
+
+.installation {
+  display: grid;
+  justify-items: start;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+
+.installation p {
+  margin: 0;
+  color: var(--texte);
+}
+
 @media print {
   @page {
     size: A4 portrait;
@@ -754,6 +771,7 @@ legend {
 
   .entete,
   .pied,
+  .installation,
   .lien-evitement,
   .actions-mois,
   .resume-reglages a {

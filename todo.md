@@ -26,4 +26,6 @@
 - [x] Décisions du contre-audit confirmées par Alex, 2026-12-05 (`contraintes.md`, dernière section)
 - [x] Décret n° 2017-292, art. 4, vérifié sur Légifrance le 2026-12-05 : fuseaux des Terres australes conformes
 - [x] Dépôt public https://github.com/Alexmacapple/course-du-soleil et site https://alexmacapple.github.io/course-du-soleil/ (accord d'Alex, 2026-12-05)
-- [ ] Vérifier l'installation sur un vrai téléphone et une vraie tablette
+- [x] Hors ligne vérifié par Alex sur son téléphone en mode avion, 2026-12-05
+- [x] Bouton « Installer l'application » (fenêtre du système sur Android et Chrome, gestes Safari sur iPhone et iPad), 2026-12-05
+- [ ] Voir la vraie fenêtre d'installation sur Android (vérifiée en simulation seulement)
