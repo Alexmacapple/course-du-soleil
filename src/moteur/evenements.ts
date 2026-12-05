@@ -54,15 +54,17 @@ function transitAvecEquation(position: Position, date: string, equationMinutes: 
 export function passageMeridien(position: Position, date: string): DetailEvenement {
   let t = midiMoyenLocal(position, date);
   let iterations = 0;
-  let soleil = positionSoleil(jourJulienEphemerides(t));
-  while (iterations < ITERATIONS_MAX) {
+  let soleil;
+  do {
     iterations += 1;
     soleil = positionSoleil(jourJulienEphemerides(t));
     const suivant = transitAvecEquation(position, date, soleil.equationDuTempsMinutes);
     const ecart = Math.abs(suivant - t);
     t = suivant;
     if (ecart < 500) break;
-  }
+  } while (iterations < ITERATIONS_MAX);
+  // Déclinaison et équation du temps prises à l'instant final du passage.
+  soleil = positionSoleil(jourJulienEphemerides(t));
   return {
     instant: t,
     altitude: 90 - Math.abs(position.latitude - soleil.declinaison),
@@ -90,11 +92,21 @@ export function angleHoraire(latitude: number, declinaison: number, altitude: nu
  */
 export function instantAltitude(position: Position, date: string, altitude: number, cote: Cote): DetailEvenement | null {
   const signe = cote === 'matin' ? -1 : 1;
-  let t = passageMeridien(position, date).instant;
+  const midi = passageMeridien(position, date).instant;
+  let t = midi;
+  // Le jour où l'événement réapparaît, il tombe près du minuit solaire : la
+  // déclinaison de midi peut le déclarer inexistant à tort. On refait alors
+  // une seule fois l'itération en partant de ce minuit solaire.
+  let relance = false;
   for (let iterations = 1; iterations <= ITERATIONS_MAX; iterations += 1) {
     const soleil = positionSoleil(jourJulienEphemerides(t));
     const h = angleHoraire(position.latitude, soleil.declinaison, altitude);
-    if (h === null) return null;
+    if (h === null) {
+      if (relance) return null;
+      relance = true;
+      t = midi + signe * 12 * HEURE_MS;
+      continue;
+    }
     const transit = transitAvecEquation(position, date, soleil.equationDuTempsMinutes);
     const suivant = transit + signe * (h / 15) * HEURE_MS;
     const ecart = Math.abs(suivant - t);

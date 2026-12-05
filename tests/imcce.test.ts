@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { passageMeridien, instantAltitude } from '../src/moteur/evenements';
-import { DATES, LIEUX, instantsImcce, plusProcheImcce, type EvenementImcce } from './references/imcce';
+import { DATES, LIEUX, instantsImcce, plusProcheImcce, transitImcce, type EvenementImcce } from './references/imcce';
 
 const TOLERANCE_MS = 60_000;
 /**
@@ -30,10 +30,9 @@ describe('moteur contre IMCCE (Miriade rts, 2026)', () => {
         const position = { latitude: lieu.latitude, longitude: lieu.longitude };
         // Act
         const transit = passageMeridien(position, date).instant;
-        const reference = plusProcheImcce(lieu.id, date, 'transit-sup', transit);
+        const reference = transitImcce(lieu.id, date);
         // Assert
-        expect(reference).not.toBeNull();
-        expect(Math.abs(transit - (reference as number))).toBeLessThanOrEqual(TOLERANCE_MS);
+        expect(Math.abs(transit - reference)).toBeLessThanOrEqual(TOLERANCE_MS);
       });
 
       for (const cas of CAS) {
@@ -44,8 +43,8 @@ describe('moteur contre IMCCE (Miriade rts, 2026)', () => {
           const calcul = instantAltitude(position, date, cas.altitude, cas.cote);
           // Assert : même existence, puis écart d'au plus 60 s
           if (calcul === null) {
-            const transit = passageMeridien(position, date).instant;
-            const autour = instantsImcce(lieu.id, date, cas.evenement).filter((t) => Math.abs(t - transit) < 12 * 3_600_000);
+            const midi = transitImcce(lieu.id, date);
+            const autour = instantsImcce(lieu.id, date, cas.evenement).filter((t) => Math.abs(t - midi) < 12 * 3_600_000);
             expect(autour).toEqual([]);
             return;
           }

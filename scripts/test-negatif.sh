@@ -7,8 +7,9 @@ cd "$(dirname "$0")/.."
 
 cible="src/moteur/methodes.ts"
 sauvegarde="$(mktemp)"
+journal="$(mktemp)"
 cp "$cible" "$sauvegarde"
-trap 'cp "$sauvegarde" "$cible"; rm -f "$sauvegarde"' EXIT
+trap 'cp "$sauvegarde" "$cible"; rm -f "$sauvegarde" "$journal"' EXIT
 
 perl -0pi -e "s/isna: \{ cle: 'isna', nom: 'ISNA \(Amérique du Nord\), 15° \/ 15°', angleFajr: 15, angleIsha: 15/isna: { cle: 'isna', nom: 'ISNA (Amérique du Nord), 15° \/ 15°', angleFajr: 14, angleIsha: 14/" "$cible"
 if ! grep -q "angleFajr: 14, angleIsha: 14" "$cible"; then
@@ -16,11 +17,19 @@ if ! grep -q "angleFajr: 14, angleIsha: 14" "$cible"; then
   exit 2
 fi
 
-journal="$(mktemp)"
-if npx vitest run > "$journal" 2>&1; then
+# Seuls des tests exécutés et en échec comptent comme détection : une panne
+# de l'outillage (npx absent, erreur de configuration) n'en est pas une.
+npx vitest run > "$journal" 2>&1 || true
+bilan="$(grep -E '^ +Tests +' "$journal" || true)"
+if [ -z "$bilan" ]; then
+  echo "ERREUR : vitest n'a exécuté aucun test, détection impossible à établir" >&2
+  tail -20 "$journal" >&2
+  exit 2
+fi
+if ! printf '%s\n' "$bilan" | grep -Eq '[1-9][0-9]* failed'; then
   echo "ÉCHEC : la suite passe avec un moteur faussé" >&2
+  echo "$bilan" >&2
   exit 1
 fi
 echo "OK : la suite échoue avec un moteur faussé à 14°"
-grep -E "Tests " "$journal"
-rm -f "$journal"
+echo "$bilan"

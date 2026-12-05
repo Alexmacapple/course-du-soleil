@@ -11,5 +11,5 @@
     "noEmit": true,
     "types": ["vite/client"]
   },
-  "include": ["src", "tests"]
+  "include": ["src", "tests", "scripts/*.mesure.ts", "scripts/node-fs.d.ts", "vite.config.ts", "vitest.config.ts", "vitest.mesures.config.ts"]
 }

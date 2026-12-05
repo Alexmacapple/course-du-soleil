@@ -28,11 +28,26 @@ export function instantsImcce(lieu: string, date: string, evenement: EvenementIm
   return resultat;
 }
 
-/** L'instant IMCCE le plus proche d'un instant donné, ou null s'il n'y en a aucun à moins de 12 h. */
+/** Passage au méridien IMCCE du jour `date` lui-même (pas de la veille ni du lendemain). */
+export function transitImcce(lieu: string, date: string): number {
+  const appel = imcce.appels.find((a) => a.lieu === lieu && a.date === date);
+  const jour = ((appel?.reponse as Record<string, JourImcce[]>)?.['11'] ?? []).find((j) => j.date === date);
+  const valeurs = (jour?.['transit-sup'] as { hour: string }[] | null) ?? [];
+  if (valeurs.length !== 1) throw new Error(`Passage IMCCE introuvable pour ${lieu} ${date}`);
+  return versMs(date, valeurs[0]!.hour);
+}
+
+/**
+ * L'instant IMCCE le plus proche d'un instant donné, parmi ceux qui tombent à
+ * moins de 12 h du passage au méridien IMCCE du jour demandé : un moteur
+ * décalé d'un jour ne peut donc pas s'apparier avec la veille ou le lendemain.
+ */
 export function plusProcheImcce(lieu: string, date: string, evenement: EvenementImcce, instant: number): number | null {
+  const midi = transitImcce(lieu, date);
   let meilleur: number | null = null;
   for (const t of instantsImcce(lieu, date, evenement)) {
-    if (Math.abs(t - instant) < 12 * 3_600_000 && (meilleur === null || Math.abs(t - instant) < Math.abs(meilleur - instant))) meilleur = t;
+    if (Math.abs(t - midi) >= 12 * 3_600_000) continue;
+    if (meilleur === null || Math.abs(t - instant) < Math.abs(meilleur - instant)) meilleur = t;
   }
   return meilleur;
 }

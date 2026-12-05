@@ -1,7 +1,7 @@
 import { calculerHoraires, type CleHoraire } from '../../moteur/horaires';
 import { type Etat } from '../etat';
 import { html, type Brut } from '../html';
-import { formaterHeure } from '../presentation';
+import { dateDansFuseau, formaterHeure, resumeAjustements } from '../presentation';
 import { resumeReglages } from './aujourdhui';
 
 const COLONNES: [CleHoraire, string][] = [
@@ -25,19 +25,26 @@ export function ecranMois(etat: Etat): Brut {
   const nomMois = new Intl.DateTimeFormat('fr-FR', { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${mois}-15T12:00:00Z`));
   const formatJour = new Intl.DateTimeFormat('fr-FR', { weekday: 'short', day: 'numeric', timeZone: 'UTC' });
   let estimes = false;
+  let lendemain = false;
   const lignes = joursDuMois(mois).map((date) => {
     const h = calculerHoraires(etat.lieu, date, etat.reglages).horaires;
     const cellules = COLONNES.map(([cle]) => {
       const x = h[cle];
       if (x.statut === 'estime') estimes = true;
-      return html`<td>${formaterHeure(x.arrondi, etat.lieu.fuseau)}${x.statut === 'estime' ? html`<span aria-hidden="true">*</span><span class="visuellement-cache"> (estimé)</span>` : ''}</td>`;
+      const apresMinuit = dateDansFuseau(x.arrondi, etat.lieu.fuseau) > date;
+      if (apresMinuit) lendemain = true;
+      return html`<td>${formaterHeure(x.arrondi, etat.lieu.fuseau)}${x.statut === 'estime' ? html`<span aria-hidden="true">*</span><span class="visuellement-cache"> (estimé)</span>` : ''}${apresMinuit ? html`<span aria-hidden="true">+1</span><span class="visuellement-cache"> (le lendemain)</span>` : ''}</td>`;
     });
-    return html`<tr${date === etat.date ? html` class="actuelle"` : ''}><th scope="row">${formatJour.format(new Date(`${date}T12:00:00Z`))}</th>${cellules}</tr>`;
+    const choisi = date === etat.date;
+    return html`<tr${choisi ? html` class="actuelle" aria-current="date"` : ''}><th scope="row">${formatJour.format(new Date(`${date}T12:00:00Z`))}${choisi ? html` <span class="marque-jour">(jour choisi)</span>` : ''}</th>${cellules}</tr>`;
   });
+  const ajustements = resumeAjustements(etat.reglages);
   return html`<h1 tabindex="-1">Horaires de ${nomMois}</h1>
     <p class="lieu"><span class="lieu-nom">${etat.lieu.nom}</span>${etat.lieu.detail ? ` (${etat.lieu.detail})` : ''}, heures du fuseau ${etat.lieu.fuseau}.</p>
+    ${etat.lieu.altitudeInconnue ? html`<p class="note">Altitude inconnue pour cette commune : lever et coucher calculés au niveau de la mer.</p>` : ''}
     <div class="actions-mois">
-      <label class="champ-date">Mois <input type="month" name="mois" data-action="choisir-mois" value="${mois}" required /></label>
+      <label class="champ-date">Mois <input type="month" name="mois" data-action="choisir-mois" value="${mois}" placeholder="AAAA-MM" pattern="[0-9]{4}-[0-9]{2}" aria-describedby="format-mois" required /></label>
+      <span class="aide" id="format-mois">Format : année et mois, par exemple 2026-06 ; au clavier, validez avec Entrée.</span>
       <button type="button" data-action="imprimer">Imprimer le mois</button>
     </div>
     <div class="defilement-tableau" tabindex="0" role="region" aria-labelledby="titre-mois">
@@ -47,6 +54,8 @@ export function ecranMois(etat: Etat): Brut {
       <tbody>${lignes}</tbody>
     </table>
     </div>
-    ${estimes ? html`<p class="note">* Horaire estimé par la règle de haute latitude : le Soleil n’atteint pas l’angle voulu ce jour-là.</p>` : ''}
+    ${estimes ? html`<p class="note">* Horaire estimé (règle de haute latitude ou zone polaire). Le détail du calcul de chaque jour indique la règle appliquée.</p>` : ''}
+    ${lendemain ? html`<p class="note">+1 : l’horaire tombe après minuit, le lendemain.</p>` : ''}
+    ${ajustements ? html`<p class="note">Ajustements appliqués : ${ajustements}.</p>` : ''}
     ${resumeReglages(etat)}`;
 }

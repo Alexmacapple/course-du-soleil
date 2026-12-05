@@ -1,10 +1,10 @@
 import { METHODES } from '../../moteur/methodes';
 import { formaterDateLongue, type Etat } from '../etat';
 import { html, type Brut } from '../html';
-import { construireJour, prochainePriere, NOMS, type Ligne } from '../presentation';
+import { construireJour, formaterHeure, formaterNombre, prochaineDepuis, resumeAjustements, NOMS, type Ligne } from '../presentation';
 
 export const LIBELLES_REGLE: Record<string, string> = {
-  angle: 'proportion de l’angle (15° : un quart de la nuit)',
+  angle: 'proportion de l’angle (angle ÷ 60 de la nuit)',
   'milieu-nuit': 'milieu de la nuit',
   septieme: 'septième de la nuit',
   'latitude-proche': 'latitude la plus proche',
@@ -17,7 +17,11 @@ export function nomHoraire(ligne: { nom: string; nomArabe: string }, arabe: bool
 export function resumeReglages(etat: Etat): Brut {
   const r = etat.reglages;
   const methode = METHODES[r.methode ?? 'isna'];
-  return html`<p class="resume-reglages">Méthode : ${methode.nom}. Asr : école ${r.asr === 'hanafite' ? 'hanafite' : 'chafiite'}. Hautes latitudes : ${LIBELLES_REGLE[r.regleHauteLatitude ?? 'angle'] ?? ''}${r.applicationHauteLatitude === 'plafond' ? ', appliquée aussi en plafond' : ''}. <a href="#/reglages">Modifier les réglages</a></p>`;
+  const regle = r.regleHauteLatitude ?? 'angle';
+  const fraction = (a: number) => `${formaterNombre(a, 1).replace(',0', '')}/60`;
+  const libelleRegle = regle === 'angle' ? `proportion de l’angle (Fajr ${fraction(methode.angleFajr)}${methode.angleIsha !== null ? `, Isha ${fraction(methode.angleIsha)}` : ''} de la nuit)` : (LIBELLES_REGLE[regle] ?? '');
+  const ajustements = resumeAjustements(r);
+  return html`<p class="resume-reglages">Méthode : ${methode.nom}. Asr : école ${r.asr === 'hanafite' ? 'hanafite' : 'chafiite'}. Hautes latitudes : ${libelleRegle}${r.applicationHauteLatitude === 'plafond' && regle !== 'latitude-proche' ? ', appliquée aussi en plafond' : ''}.${ajustements ? ` Ajustements : ${ajustements}.` : ''} <a href="#/reglages">Modifier les réglages</a></p>`;
 }
 
 export function blocLieu(etat: Etat): Brut {
@@ -29,7 +33,8 @@ export function blocLieu(etat: Etat): Brut {
 export function navigationDate(etat: Etat, cible: string): Brut {
   return html`<div class="navigation-date" role="group" aria-label="Choix du jour">
     <button type="button" data-action="jour-precedent">Jour précédent</button>
-    <label class="champ-date">Jour <input type="date" name="date" data-action="choisir-date" value="${etat.date}" required /></label>
+    <label class="champ-date">Jour <input type="date" name="date" data-action="choisir-date" value="${etat.date}" aria-describedby="aide-date" required /></label>
+    <span class="aide" id="aide-date">Au clavier, validez la date avec Entrée.</span>
     <button type="button" data-action="jour-suivant">Jour suivant</button>
     <button type="button" data-action="aujourdhui" data-cible="${cible}">Aujourd’hui</button>
   </div>`;
@@ -42,7 +47,8 @@ export function listeMentions(mentions: string[]): Brut | '' {
 }
 
 function duree(ms: number): string {
-  const minutes = Math.max(0, Math.round(ms / 60_000));
+  // Arrondi vers le haut : « dans 0 min » n'apparaît jamais avant l'heure.
+  const minutes = Math.max(0, Math.ceil(ms / 60_000));
   const h = Math.floor(minutes / 60);
   const m = minutes % 60;
   return h > 0 ? `${h} h ${String(m).padStart(2, '0')} min` : `${m} min`;
@@ -58,17 +64,18 @@ function ligneHoraire(l: Ligne, arabe: boolean, prochaine: boolean): Brut {
   </li>`;
 }
 
-export function compteARebours(etat: Etat, maintenant: number, fuseauAppareil: string): string {
-  const { jour, lignes } = construireJour(etat.lieu, etat.date, etat.reglages, fuseauAppareil);
-  const cle = prochainePriere(jour, maintenant);
-  if (!cle) return 'Toutes les prières du jour sont passées.';
-  const l = lignes.find((x) => x.cle === cle);
-  return `Prochaine prière : ${NOMS[cle].fr} à ${l?.heure ?? ''}, dans ${duree(jour.horaires[cle].arrondi - maintenant)}.`;
+/** Le fuseau de l'appareil est accepté pour la symétrie des appels ; l'heure annoncée est celle du lieu. */
+export function compteARebours(etat: Etat, maintenant: number, _fuseauAppareil?: string): string {
+  const p = prochaineDepuis(etat.lieu, etat.date, etat.reglages, maintenant);
+  if (!p) return 'Toutes les prières du jour sont passées.';
+  return `Prochaine prière : ${NOMS[p.cle].fr}${p.veille ? ' de la veille' : ''} à ${formaterHeure(p.instant, etat.lieu.fuseau)}, dans ${duree(p.instant - maintenant)}.`;
 }
 
 export function ecranAujourdhui(etat: Etat, maintenant: number, estAujourdhui: boolean, fuseauAppareil: string): Brut {
-  const { jour, lignes } = construireJour(etat.lieu, etat.date, etat.reglages, fuseauAppareil);
-  const prochaine = estAujourdhui ? prochainePriere(jour, maintenant) : null;
+  const { lignes } = construireJour(etat.lieu, etat.date, etat.reglages, fuseauAppareil);
+  // Isha de la veille encore à venir après minuit : aucune ligne du jour n'est la prochaine.
+  const p = estAujourdhui ? prochaineDepuis(etat.lieu, etat.date, etat.reglages, maintenant) : null;
+  const prochaine = p && !p.veille ? p.cle : null;
   return html`<h1 tabindex="-1">Horaires du ${formaterDateLongue(etat.date)}</h1>
     ${blocLieu(etat)}
     ${navigationDate(etat, 'aujourdhui')}

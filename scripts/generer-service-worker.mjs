@@ -34,7 +34,9 @@ const RESSOURCES = ${JSON.stringify(ressources, null, 2)};
 // ouverts. Activée en cours de chargement, elle effacerait le cache de
 // l'ancienne page, dont les fichiers (noms à empreinte) n'existent plus.
 self.addEventListener('install', (evenement) => {
-  evenement.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(RESSOURCES)));
+  // cache: 'reload' : on lit le serveur, pas le cache HTTP du navigateur, qui
+  // pourrait rendre un index.html de la version précédente.
+  evenement.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(RESSOURCES.map((u) => new Request(u, { cache: 'reload' })))));
 });
 
 self.addEventListener('activate', (evenement) => {
@@ -53,8 +55,9 @@ self.addEventListener('fetch', (evenement) => {
     // requête de mise en cache ; avec « Vary: Origin », il ne serait jamais trouvé.
     caches.match(evenement.request, { ignoreSearch: true, ignoreVary: true }).then((reponse) => {
       if (reponse) return reponse;
-      if (evenement.request.mode === 'navigate') return caches.match('./index.html', { ignoreVary: true });
-      return fetch(evenement.request);
+      if (evenement.request.mode !== 'navigate') return fetch(evenement.request);
+      // Navigation absente du cache : la page d'accueil en cache, sinon le réseau.
+      return caches.match('./index.html', { ignoreVary: true }).then((accueil) => accueil ?? fetch(evenement.request));
     }),
   );
 });

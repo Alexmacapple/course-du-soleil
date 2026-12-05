@@ -1,4 +1,5 @@
 {
+  "id": "./",
   "name": "Horaires de prière",
   "short_name": "Prières",
   "description": "Horaires de prière calculés sur l'appareil, pour toute latitude, avec le détail de chaque calcul.",

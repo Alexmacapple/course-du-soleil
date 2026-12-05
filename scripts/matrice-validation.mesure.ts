@@ -7,7 +7,7 @@ import { it } from 'vitest';
 
 import { instantAltitude, passageMeridien } from '../src/moteur/evenements';
 import { calculerHoraires, type CleHoraire } from '../src/moteur/horaires';
-import { DATES, LIEUX, plusProcheImcce, type EvenementImcce } from '../tests/references/imcce';
+import { DATES, LIEUX, instantsImcce, plusProcheImcce, transitImcce, type EvenementImcce } from '../tests/references/imcce';
 
 const CENTRE_IMCCE = -36.6 / 60;
 const iso = (t: number | null): string => (t === null ? '' : new Date(t).toISOString().replace('.000Z', 'Z'));
@@ -46,7 +46,9 @@ it('matrice de validation', () => {
         const ref = moteur === null ? null : plusProcheImcce(l.id, d, ev, moteur);
         if (moteur === null) nonExistants.push(`${l.id} ${d} ${nom}`);
         if (moteur !== null && ref !== null) absImcce.push(Math.abs(moteur - ref) / 1000);
-        lignes.push(`${l.id};${d};${nom};${iso(moteur)};${iso(ref)};${ecart(moteur, ref)};${moteur === null ? 'inexistant (IMCCE : inexistant)' : 'astronomique'}`);
+        const imcceExiste = instantsImcce(l.id, d, ev).some((t) => Math.abs(t - transitImcce(l.id, d)) < 12 * 3_600_000);
+        const statut = moteur === null ? `inexistant (IMCCE : ${imcceExiste ? 'EXISTE, désaccord' : 'inexistant'})` : 'astronomique';
+        lignes.push(`${l.id};${d};${nom};${iso(moteur)};${iso(ref)};${ecart(moteur, ref)};${statut}`);
       }
 
       // adhan-js : horaires de prière, même méthode, mode plafond.

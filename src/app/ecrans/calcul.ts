@@ -17,8 +17,9 @@ const EXPLICATIONS: Record<string, string> = {
   arrondi: 'Arrondi dans le sens de la prudence : on ne commence pas trop tôt, on ne termine pas trop tard.',
   ajustement: 'Minutes ajoutées ou retirées dans les réglages.',
   dureeNuit: 'Temps entre le coucher et le lever du Soleil.',
-  portionNuit: 'Part de la nuit retenue par la règle de haute latitude quand l’horaire astronomique n’existe pas.',
-  latitudeDeRepli: 'Latitude la plus proche, vers l’équateur, où le Soleil atteint l’angle voulu.',
+  portionNuit: 'Part de la nuit retenue par la règle de haute latitude.',
+  latitudeDeRepli: 'Latitude la plus proche, vers l’équateur, où le Soleil atteint la hauteur voulue.',
+  correctionAltitudeImpossible: 'À cette altitude, le Soleil ne passe pas sous l’horizon abaissé ce jour-là : l’horaire est celui du niveau de la mer.',
   latitudePolaire: 'En zone polaire, sans lever ou sans coucher, le calcul se fait à la latitude la plus proche où ils existent.',
   longueurOmbre: 'L’Asr commence quand l’ombre d’un objet vaut k fois sa hauteur, plus son ombre de midi.',
   altitudeObservateur: 'L’horizon s’abaisse avec l’altitude : le Soleil se lève plus tôt et se couche plus tard.',
@@ -43,7 +44,7 @@ function valeur(e: Etape, fuseau: string): string {
     case 'metre':
       return `${formaterNombre(e.valeur)} m`;
     case 'fraction':
-      return formaterNombre(e.valeur, 4);
+      return formaterNombre(e.valeur, Number.isInteger(e.valeur) ? 0 : 4);
   }
 }
 
@@ -60,7 +61,7 @@ export function ecranCalcul(etat: Etat, cle: CleHoraire, fuseauAppareil: string)
     ${blocLieu(etat)}
     ${navigationDate(etat, `calcul/${cle}`)}
     <nav aria-label="Autres horaires" class="autres-horaires"><ul>${CLES_HORAIRES.map((c) => html`<li><a href="#/calcul/${c}"${c === cle ? html` aria-current="page"` : ''}>${NOMS[c].fr}</a></li>`)}</ul></nav>
-    <p class="resultat">Résultat : <strong>${ligne.heure}</strong>${h.statut === 'estime' ? ' (horaire estimé)' : ' (horaire astronomique)'}.</p>
+    <p class="resultat">Résultat : <strong>${ligne.heure}</strong> (${h.statut === 'estime' ? 'horaire estimé' : 'horaire astronomique'}${h.ajustementMinutes !== 0 ? `, ajusté de ${h.ajustementMinutes > 0 ? '+' : '−'} ${Math.abs(h.ajustementMinutes)} min` : ''}).</p>
     ${listeMentions(ligne.mentions)}
     <h2>Étapes du calcul</h2>
     <p>Position du Soleil d’après Jean Meeus, <cite>Astronomical Algorithms</cite>, chapitres 15, 25 et 28. Les instants sont recalculés jusqu’à stabilité à moins d’une demi-seconde.</p>

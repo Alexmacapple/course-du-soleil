@@ -2,6 +2,10 @@
 // lieu et chaque date de tests/references/lieux-test.json, et enregistre la
 // requête, la date d'appel et la réponse brute. Aucune valeur n'est saisie à la main.
 //
+// Données : IMCCE, Observatoire de Paris, service Miriade. Leurs conditions de
+// réutilisation n'ont pas été vérifiées : à confirmer avant de publier le
+// dépôt (voir docs/sources-et-licences.md).
+//
 // Usage : node scripts/recuperer-references-imcce.mjs
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
 
@@ -35,7 +39,7 @@ for (const lieu of lieux) {
       '-from=horaires-priere',
     ];
     const url = `${BASE}?${params.join('&')}`;
-    const reponse = await fetch(url);
+    const reponse = await fetch(url, { signal: AbortSignal.timeout(60_000) });
     const brut = await reponse.text();
     if (!reponse.ok) throw new Error(`IMCCE ${reponse.status} pour ${lieu.id} ${date} : ${brut}`);
     sortie.appels.push({ lieu: lieu.id, date, url, appeleLe: new Date().toISOString(), http: reponse.status, reponse: JSON.parse(brut) });

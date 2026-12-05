@@ -2,7 +2,7 @@ import { CLES_HORAIRES } from '../../moteur/horaires';
 import { METHODES, type CleMethode } from '../../moteur/methodes';
 import { type Etat } from '../etat';
 import { html, type Brut } from '../html';
-import { formaterNombre, NOMS, suggererFuseaux, type Commune } from '../presentation';
+import { formaterNombre, fuseauxDisponibles, NOMS, suggererFuseaux, type Commune } from '../presentation';
 import { LIBELLES_REGLE } from './aujourdhui';
 
 type Option = { valeur: string; libelle: string; aide?: string };
@@ -24,13 +24,18 @@ export function resultatsRecherche(communes: Commune[], requete: string): Brut {
   if (!requete.trim()) return html``;
   if (communes.length === 0) return html`<p>Aucune commune trouvée.</p>`;
   return html`<ul class="resultats">${communes.map(
-    (c) => html`<li><button type="button" data-action="choisir-commune" data-code="${c[1]}">${c[0]} <span class="lieu-detail">(${c[3]}, département ${c[2]})</span></button></li>`,
+    (c) => html`<li><button type="button" data-action="choisir-commune" data-code="${c[1]}">${c[0]} <span class="lieu-detail">(${c[3].split(' ')[0]}, département ${c[2]})</span></button></li>`,
   )}</ul>`;
 }
 
-export function optionsFuseaux(longitude: number | null, actuel: string): Brut {
-  const zones = longitude === null ? Intl.supportedValuesOf('timeZone') : suggererFuseaux(longitude, Date.now());
-  return html`${zones.map((z) => html`<option value="${z}"${z === actuel ? html` selected` : ''}>${z}</option>`)}`;
+/** Fuseaux proposés : celui de la commune la plus proche en tête, puis tri par la longitude. */
+export function optionsFuseaux(longitude: number | null, actuel: string, propose: string | null = null): Brut {
+  const tries = longitude === null ? fuseauxDisponibles() : suggererFuseaux(longitude, Date.now());
+  const zones = propose ? [propose, ...tries.filter((z) => z !== propose)] : tries;
+  // Sans commune proche ni choix fait, aucun fuseau n'est présélectionné : la
+  // longitude seule ne donne pas l'heure légale (Madrid n'est pas à l'heure de Casablanca).
+  const aucun = actuel === '' ? html`<option value="" selected>Choisissez le fuseau du lieu</option>` : '';
+  return html`${aucun}${zones.map((z) => html`<option value="${z}"${z === actuel ? html` selected` : ''}>${z}</option>`)}`;
 }
 
 export function ecranReglages(etat: Etat): Brut {
@@ -52,10 +57,10 @@ export function ecranReglages(etat: Etat): Brut {
       <form id="formulaire-coordonnees" novalidate>
         <p class="aide">Pour un lieu hors de France. Degrés décimaux : latitude négative au sud, longitude négative à l’ouest.</p>
         <div class="champ"><label for="coord-nom">Nom du lieu (facultatif)</label><input id="coord-nom" name="nom" autocomplete="off" /></div>
-        <div class="champ"><label for="coord-latitude">Latitude, de −90 à 90 (obligatoire)</label><input id="coord-latitude" name="latitude" inputmode="decimal" required aria-describedby="erreur-latitude" /><p class="erreur" id="erreur-latitude"></p></div>
-        <div class="champ"><label for="coord-longitude">Longitude, de −180 à 180 (obligatoire)</label><input id="coord-longitude" name="longitude" inputmode="decimal" required aria-describedby="aide-longitude erreur-longitude" data-action="longitude" /><p class="aide" id="aide-longitude">Les fuseaux proposés se trient selon la longitude saisie.</p><p class="erreur" id="erreur-longitude"></p></div>
+        <div class="champ"><label for="coord-latitude">Latitude, de −90 à 90 (obligatoire)</label><input id="coord-latitude" name="latitude" autocomplete="off" required aria-describedby="erreur-latitude" /><p class="erreur" id="erreur-latitude"></p></div>
+        <div class="champ"><label for="coord-longitude">Longitude, de −180 à 180 (obligatoire)</label><input id="coord-longitude" name="longitude" autocomplete="off" required aria-describedby="aide-longitude erreur-longitude" data-action="longitude" /><p class="aide" id="aide-longitude">Le fuseau de la commune française la plus proche est proposé en premier ; ailleurs, les fuseaux se trient selon la longitude. Vérifiez-le avant de valider.</p><p class="erreur" id="erreur-longitude"></p></div>
         <div class="champ"><label for="coord-altitude">Altitude en mètres (facultatif, 0 par défaut)</label><input id="coord-altitude" name="altitude" inputmode="numeric" aria-describedby="erreur-altitude" /><p class="erreur" id="erreur-altitude"></p></div>
-        <div class="champ"><label for="coord-fuseau">Fuseau horaire (obligatoire)</label><select id="coord-fuseau" name="fuseau" required>${optionsFuseaux(null, lieu.fuseau)}</select></div>
+        <div class="champ"><label for="coord-fuseau">Fuseau horaire (obligatoire)</label><select id="coord-fuseau" name="fuseau" required aria-describedby="erreur-fuseau">${optionsFuseaux(null, lieu.fuseau)}</select><p class="erreur" id="erreur-fuseau"></p></div>
         <button type="submit">Utiliser ces coordonnées</button>
       </form>
     </section>
@@ -85,10 +90,10 @@ export function ecranReglages(etat: Etat): Brut {
       )}
       ${radios(
         'applicationHauteLatitude',
-        'Application de cette règle',
+        'Application de cette règle (sans effet avec la latitude la plus proche)',
         [
           { valeur: 'si-inexistant', libelle: 'Seulement quand l’horaire n’existe pas (par défaut)' },
-          { valeur: 'plafond', libelle: 'Aussi quand l’horaire tombe au-delà de la limite (usage d’adhan et PrayTimes)', aide: 'En juin à Paris, Fajr devient environ 28 minutes plus tardif et Isha 28 minutes plus précoce.' },
+          { valeur: 'plafond', libelle: 'Aussi quand l’horaire tombe au-delà de la limite (usage d’adhan et PrayTimes)', aide: 'En été aux latitudes de la France, Fajr devient plus tardif et Isha plus précoce ; l’écart dépend de la méthode, voir l’écran Comparaison.' },
         ],
         r.applicationHauteLatitude ?? 'si-inexistant',
       )}
@@ -96,9 +101,9 @@ export function ecranReglages(etat: Etat): Brut {
 
     <section aria-labelledby="titre-ajustements">
       <h2 id="titre-ajustements">Ajustements en minutes</h2>
-      <p class="aide">Pour caler un horaire sur le calendrier de votre mosquée. L’écran l’indique toujours (« calculé + 3 min »).</p>
+      <p class="aide">Pour caler un horaire sur le calendrier de votre mosquée : nombre entier de −60 à 60. L’écran l’indique toujours (« calculé + 3 min »). L’Imsak suit l’ajustement de Fajr.</p>
       <div class="grille-ajustements">${CLES_HORAIRES.filter((c) => c !== 'imsak').map(
-        (cle) => html`<div class="champ"><label for="ajustement-${cle}">${NOMS[cle].fr}</label><input type="number" id="ajustement-${cle}" min="-60" max="60" step="1" value="${r.ajustementsMinutes?.[cle] ?? 0}" data-ajustement="${cle}" /></div>`,
+        (cle) => html`<div class="champ"><label for="ajustement-${cle}">${NOMS[cle].fr}</label><input type="number" id="ajustement-${cle}" name="ajustement-${cle}" min="-60" max="60" step="1" value="${r.ajustementsMinutes?.[cle] ?? 0}" data-ajustement="${cle}" aria-describedby="erreur-ajustement-${cle}" /><p class="erreur" id="erreur-ajustement-${cle}"></p></div>`,
       )}</div>
     </section>
 

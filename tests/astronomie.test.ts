@@ -25,8 +25,8 @@ describe('position du Soleil (Meeus, exemple 25.a)', () => {
   it('should keep equation of time within physical bounds', () => {
     expect(Math.abs(p.equationDuTempsMinutes)).toBeLessThan(17);
     // mi-octobre : le Soleil vrai est en avance d'environ un quart d'heure
-    expect(p.equationDuTempsMinutes).toBeGreaterThan(13);
-    expect(p.equationDuTempsMinutes).toBeLessThan(15);
+    // Meeus, exemple 28.b : E = 13 min 42,6 s le 13 octobre 1992 à 0 h TD
+    expect(p.equationDuTempsMinutes).toBeCloseTo(13 + 42.6 / 60, 1);
   });
 });
 

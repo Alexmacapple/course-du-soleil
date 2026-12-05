@@ -2,7 +2,7 @@ import { calculerHoraires, type Horaire } from '../../moteur/horaires';
 import { METHODES, type CleMethode } from '../../moteur/methodes';
 import { formaterDateLongue, type Etat } from '../etat';
 import { html, type Brut } from '../html';
-import { formaterHeure } from '../presentation';
+import { formaterHeure, resumeAjustements } from '../presentation';
 import { blocLieu, navigationDate } from './aujourdhui';
 
 function ecart(a: Horaire, b: Horaire): string {
@@ -26,6 +26,7 @@ export function ecranComparaison(etat: Etat): Brut {
     ${blocLieu(etat)}
     ${navigationDate(etat, 'comparaison')}
     <p>Chaque convention fixe la profondeur du Soleil sous l’horizon qui marque l’aube (Fajr) et la nuit (Isha). Les écarts se lisent par rapport à votre réglage actuel.</p>
+    ${resumeAjustements(etat.reglages) ? html`<p class="note">Ajustements appliqués à toutes les méthodes : ${resumeAjustements(etat.reglages)}.</p>` : ''}
     <div class="defilement-tableau" tabindex="0" role="region" aria-labelledby="titre-methodes">
     <table class="tableau-methodes">
       <caption id="titre-methodes">Fajr et Isha selon la méthode, ${lieu.nom}</caption>
@@ -40,7 +41,7 @@ export function ecranComparaison(etat: Etat): Brut {
     </table>
     </div>
     <h2>Asr selon l’école</h2>
-    <p>École ${etat.reglages.asr === 'hanafite' ? 'hanafite (réglage actuel)' : 'chafiite (réglage actuel)'} : ${formaterHeure(reference.asr.arrondi, lieu.fuseau)}. École ${etat.reglages.asr === 'hanafite' ? 'chafiite' : 'hanafite'} : ${formaterHeure(autreAsr.arrondi, lieu.fuseau)}, soit ${ecart(autreAsr, reference.asr)}.</p>
+    <p>École ${etat.reglages.asr === 'hanafite' ? 'hanafite (réglage actuel)' : 'chafiite (réglage actuel)'} : ${cellule(reference.asr, lieu.fuseau)}. École ${etat.reglages.asr === 'hanafite' ? 'chafiite' : 'hanafite'} : ${cellule(autreAsr, lieu.fuseau)}, soit ${ecart(autreAsr, reference.asr)}.</p>
     <h2>Application de la règle de haute latitude</h2>
-    <p>Mode ${etat.reglages.applicationHauteLatitude === 'plafond' ? '« plafond » (actuel)' : '« si l’horaire n’existe pas » (actuel)'} : Fajr ${formaterHeure(reference.fajr.arrondi, lieu.fuseau)}, Isha ${formaterHeure(reference.isha.arrondi, lieu.fuseau)}. Autre mode : Fajr ${formaterHeure(autreMode.fajr.arrondi, lieu.fuseau)} (${ecart(autreMode.fajr, reference.fajr)}), Isha ${formaterHeure(autreMode.isha.arrondi, lieu.fuseau)} (${ecart(autreMode.isha, reference.isha)}).</p>`;
+    <p>Mode ${etat.reglages.applicationHauteLatitude === 'plafond' ? '« plafond » (actuel)' : '« si l’horaire n’existe pas » (actuel)'} : Fajr ${cellule(reference.fajr, lieu.fuseau)}, Isha ${cellule(reference.isha, lieu.fuseau)}. Autre mode : Fajr ${cellule(autreMode.fajr, lieu.fuseau)} (${ecart(autreMode.fajr, reference.fajr)}), Isha ${cellule(autreMode.isha, lieu.fuseau)} (${ecart(autreMode.isha, reference.isha)}).</p>`;
 }

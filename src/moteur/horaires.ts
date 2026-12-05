@@ -88,13 +88,41 @@ function versEquateur(latitude: number): number {
   return latitude - Math.sign(latitude) * PAS_LATITUDE;
 }
 
-type Soleil = { leverVeille: DetailEvenement | null; coucherVeille: DetailEvenement | null; lever: DetailEvenement | null; coucher: DetailEvenement | null; leverLendemain: DetailEvenement | null };
+/** Décalage du fuseau par rapport à UTC à un instant donné, en ms. */
+function decalageFuseau(fuseau: string, instant: number): number {
+  const parties = new Intl.DateTimeFormat('en-US', { timeZone: fuseau, hourCycle: 'h23', year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric', second: 'numeric' }).formatToParts(instant);
+  const v = (type: string) => Number(parties.find((p) => p.type === type)?.value);
+  return Date.UTC(v('year'), v('month') - 1, v('day'), v('hour'), v('minute'), v('second')) - Math.floor(instant / 1000) * 1000;
+}
+
+/**
+ * Jour à donner aux calculs astronomiques, qui partent du midi solaire moyen
+ * de la longitude, pour que ce midi tombe le jour civil `date` du fuseau du
+ * lieu. Différent de `date` seulement quand fuseau et longitude divergent de
+ * plus de 12 h (Wallis-et-Futuna, Kiritimati).
+ */
+function jourSolaire(lieu: Lieu, date: string): string {
+  const midiUtc = Date.parse(`${date}T12:00:00Z`);
+  const midiCivil = midiUtc - decalageFuseau(lieu.fuseau, midiUtc);
+  const midiSolaire = midiUtc - (lieu.longitude / 15) * 3_600_000;
+  return decalerDate(date, Math.round((midiCivil - midiSolaire) / 86_400_000));
+}
+
+function verifierLieu(lieu: Lieu, date: string): void {
+  if (!Number.isFinite(lieu.latitude) || Math.abs(lieu.latitude) > 90) throw new RangeError(`Latitude invalide : ${lieu.latitude}`);
+  if (!Number.isFinite(lieu.longitude) || Math.abs(lieu.longitude) > 180) throw new RangeError(`Longitude invalide : ${lieu.longitude}`);
+  if (!Number.isFinite(lieu.altitude)) throw new RangeError(`Altitude invalide : ${lieu.altitude}`);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || Number.isNaN(Date.parse(`${date}T00:00:00Z`))) throw new RangeError(`Date invalide : ${date}`);
+  // Lève une RangeError si le fuseau est inconnu.
+  new Intl.DateTimeFormat('en-US', { timeZone: lieu.fuseau });
+}
+
+type Soleil = { coucherVeille: DetailEvenement | null; lever: DetailEvenement | null; coucher: DetailEvenement | null; leverLendemain: DetailEvenement | null };
 
 function leversCouchers(position: Position, date: string): Soleil {
   const veille = decalerDate(date, -1);
   const lendemain = decalerDate(date, 1);
   return {
-    leverVeille: instantAltitude(position, veille, HORIZON_STANDARD, 'matin'),
     coucherVeille: instantAltitude(position, veille, HORIZON_STANDARD, 'soir'),
     lever: instantAltitude(position, date, HORIZON_STANDARD, 'matin'),
     coucher: instantAltitude(position, date, HORIZON_STANDARD, 'soir'),
@@ -152,14 +180,17 @@ function crepuscule(position: Position, date: string, angle: number, cote: 'mati
     ...(astro ? etapesEvenement(astro) : []),
     { cle: 'dureeNuit', libelle: 'Durée de la nuit (coucher → lever)', valeur: nuit / MINUTE_MS, unite: 'minute' },
     { cle: 'portionNuit', libelle: 'Portion de nuit de la règle', valeur: portion, unite: 'fraction' },
-    { cle: 'instantCalcule', libelle: 'Instant estimé par la règle', valeur: borne, unite: 'instant' },
+    { cle: 'instantCalculeEstime', libelle: 'Instant estimé par la règle', valeur: borne, unite: 'instant' },
   ];
   return { instant: borne, statut: 'estime', regle: r.regleHauteLatitude, etapes };
 }
 
-export function calculerHoraires(lieu: Lieu, date: string, reglages: Partial<Reglages> = {}): JourHoraires {
+export function calculerHoraires(lieu: Lieu, dateCivile: string, reglages: Partial<Reglages> = {}): JourHoraires {
+  verifierLieu(lieu, dateCivile);
   const r: Reglages = { ...REGLAGES_PAR_DEFAUT, ...reglages, ajustementsMinutes: { ...reglages.ajustementsMinutes } };
   const methode = METHODES[r.methode];
+  if (!methode) throw new RangeError(`Méthode inconnue : ${String(r.methode)}`);
+  const date = jourSolaire(lieu, dateCivile);
 
   // Zone polaire : on se rapproche de l'équateur par pas de 0,5° jusqu'à
   // retrouver lever et coucher (règle de la latitude la plus proche).
@@ -182,32 +213,57 @@ export function calculerHoraires(lieu: Lieu, date: string, reglages: Partial<Reg
 
   // Lever et coucher affichés : corrigés de l'altitude (Q7 bis).
   const horizon = HORIZON_STANDARD - abaissementHorizon(lieu.altitude);
-  const etapeAltitude: Etape[] = lieu.altitude > 0 ? [{ cle: 'altitudeObservateur', libelle: 'Altitude de l’observateur', valeur: lieu.altitude, unite: 'metre' }] : [];
-  const correction = lieu.altitude > 0 ? lieu.altitude : undefined;
-  const leverAffiche = lieu.altitude > 0 ? (instantAltitude(position, date, horizon, 'matin') ?? lever) : lever;
-  const coucherAffiche = lieu.altitude > 0 ? (instantAltitude(position, date, horizon, 'soir') ?? coucher) : coucher;
-  bruts.chourouq = { instant: leverAffiche.instant, statut: 'astronomique', correctionAltitudeMetres: correction, etapes: [...etapeAltitude, ...etapesEvenement(leverAffiche)] };
-  bruts.maghrib = { instant: coucherAffiche.instant, statut: 'astronomique', correctionAltitudeMetres: correction, etapes: [...etapeAltitude, ...etapesEvenement(coucherAffiche)] };
+  // Si l'horizon abaissé n'est jamais atteint (le Soleil ne se lève ou ne se
+  // couche pas pour l'observateur en altitude), on garde l'instant au niveau
+  // de la mer sans annoncer de correction.
+  const evenementCorrige = (cote: 'matin' | 'soir', repli: DetailEvenement): Brut => {
+    if (lieu.altitude <= 0) return { instant: repli.instant, statut: 'astronomique', etapes: etapesEvenement(repli) };
+    const corrige = instantAltitude(position, date, horizon, cote);
+    if (corrige) return { instant: corrige.instant, statut: 'astronomique', correctionAltitudeMetres: lieu.altitude, etapes: [{ cle: 'altitudeObservateur', libelle: 'Altitude de l’observateur', valeur: lieu.altitude, unite: 'metre' }, ...etapesEvenement(corrige)] };
+    return { instant: repli.instant, statut: 'astronomique', etapes: [{ cle: 'correctionAltitudeImpossible', libelle: 'Correction d’altitude impossible ce jour : horizon abaissé jamais atteint', valeur: lieu.altitude, unite: 'metre' }, ...etapesEvenement(repli)] };
+  };
+  bruts.chourouq = evenementCorrige('matin', lever);
+  bruts.maghrib = evenementCorrige('soir', coucher);
 
   const midi = passageMeridien(position, date);
   bruts.dhohr = { instant: midi.instant, statut: 'astronomique', etapes: etapesEvenement(midi).filter((e) => e.cle !== 'altitudeVisee' && e.cle !== 'angleHoraire') };
 
   // Asr : ombre = k × hauteur + ombre de midi, soit cot(a) = k + tan|φ − δ|.
+  // Quand le Soleil reste au ras de l'horizon, cette hauteur n'est jamais
+  // atteinte : latitude la plus proche où elle l'est, horaire estimé.
   const k = r.asr === 'hanafite' ? 2 : 1;
-  const altitudeAsr = Math.atan(1 / (k + Math.tan(Math.abs(position.latitude - midi.declinaison) * RAD))) / RAD;
-  const asr = instantAltitude(position, date, altitudeAsr, 'soir');
-  if (!asr) throw new Error(`Asr introuvable pour ${date} à la latitude ${position.latitude}`);
-  bruts.asr = { instant: asr.instant, statut: 'astronomique', etapes: [{ cle: 'longueurOmbre', libelle: 'Facteur d’ombre k', valeur: k, unite: 'fraction' }, ...etapesEvenement(asr)] };
+  const etapeK: Etape = { cle: 'longueurOmbre', libelle: 'Facteur d’ombre k', valeur: k, unite: 'fraction' };
+  const asrA = (lat: number) => {
+    const m = passageMeridien({ ...position, latitude: lat }, date);
+    const hauteur = Math.atan(1 / (k + Math.tan(Math.abs(lat - m.declinaison) * RAD))) / RAD;
+    return Math.abs(lat - m.declinaison) < 90 ? instantAltitude({ ...position, latitude: lat }, date, hauteur, 'soir') : null;
+  };
+  const asr = asrA(position.latitude);
+  if (asr) {
+    bruts.asr = { instant: asr.instant, statut: 'astronomique', etapes: [etapeK, ...etapesEvenement(asr)] };
+  } else {
+    let lat = versEquateur(position.latitude);
+    let repli = asrA(lat);
+    while (!repli && Math.abs(lat) > PAS_LATITUDE) {
+      lat = versEquateur(lat);
+      repli = asrA(lat);
+    }
+    if (!repli) throw new Error(`Asr introuvable pour ${date} à la latitude ${position.latitude}`);
+    bruts.asr = { instant: repli.instant, statut: 'estime', regle: 'latitude-proche', latitudeDeRepli: lat, etapes: [etapeK, ...etapesEvenement(repli), { cle: 'latitudeDeRepli', libelle: 'Latitude la plus proche où la hauteur de l’Asr est atteinte', valeur: lat, unite: 'degre' }] };
+  }
 
   if (methode.ishaIntervalleMinutes !== null) {
-    const instant = coucher.instant + methode.ishaIntervalleMinutes * MINUTE_MS;
-    bruts.isha = { instant, statut: 'astronomique', etapes: [...etapesEvenement(coucher), { cle: 'intervalle', libelle: 'Délai fixe après le coucher', valeur: methode.ishaIntervalleMinutes, unite: 'minute' }, { cle: 'instantCalcule', libelle: 'Instant calculé', valeur: instant, unite: 'instant' }] };
+    // Délai compté depuis le Maghrib affiché, corrigé de l'altitude.
+    const instant = bruts.maghrib.instant + methode.ishaIntervalleMinutes * MINUTE_MS;
+    bruts.isha = { instant, statut: 'astronomique', etapes: [{ cle: 'maghrib', libelle: 'Maghrib', valeur: bruts.maghrib.instant, unite: 'instant' }, { cle: 'intervalle', libelle: 'Délai fixe après le coucher', valeur: methode.ishaIntervalleMinutes, unite: 'minute' }, { cle: 'instantCalcule', libelle: 'Instant calculé', valeur: instant, unite: 'instant' }] };
   } else {
     bruts.isha = crepuscule(position, date, methode.angleIsha ?? 0, 'soir', coucher.instant, nuitSuivante, r);
   }
 
-  const imsak = bruts.fajr.instant - r.imsakMinutes * MINUTE_MS;
-  bruts.imsak = { instant: imsak, statut: bruts.fajr.statut, regle: bruts.fajr.regle, etapes: [{ cle: 'fajr', libelle: 'Fajr', valeur: bruts.fajr.instant, unite: 'instant' }, { cle: 'avance', libelle: 'Avance de l’Imsak', valeur: r.imsakMinutes, unite: 'minute' }, { cle: 'instantCalcule', libelle: 'Instant calculé', valeur: imsak, unite: 'instant' }] };
+  // Imsak précède le Fajr affiché, ajustement de Fajr compris.
+  const fajrAjuste = bruts.fajr.instant + (r.ajustementsMinutes.fajr ?? 0) * MINUTE_MS;
+  const imsak = fajrAjuste - r.imsakMinutes * MINUTE_MS;
+  bruts.imsak = { instant: imsak, statut: bruts.fajr.statut, regle: bruts.fajr.regle, latitudeDeRepli: bruts.fajr.latitudeDeRepli, etapes: [{ cle: 'fajr', libelle: 'Fajr', valeur: fajrAjuste, unite: 'instant' }, { cle: 'avance', libelle: 'Avance de l’Imsak', valeur: r.imsakMinutes, unite: 'minute' }, { cle: 'instantCalcule', libelle: 'Instant calculé', valeur: imsak, unite: 'instant' }] };
 
   const etapesNuit = (fraction: number, instant: number): Etape[] => [
     { cle: 'coucher', libelle: 'Coucher du Soleil', valeur: coucher.instant, unite: 'instant' },
@@ -246,5 +302,5 @@ export function calculerHoraires(lieu: Lieu, date: string, reglages: Partial<Reg
       etapes,
     };
   }
-  return { date, lieu, reglages: r, latitudeUtilisee: latitude, horaires };
+  return { date: dateCivile, lieu, reglages: r, latitudeUtilisee: latitude, horaires };
 }
