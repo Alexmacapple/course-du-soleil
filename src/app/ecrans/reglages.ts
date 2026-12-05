@@ -50,8 +50,10 @@ export function ecranReglages(etat: Etat): Brut {
       <h2 id="titre-lieu">Lieu</h2>
       <p>Lieu actuel : <strong>${lieu.nom}</strong>${lieu.detail ? ` (${lieu.detail})` : ''}, latitude ${formaterNombre(lieu.latitude, 4)}°, longitude ${formaterNombre(lieu.longitude, 4)}°, altitude ${lieu.altitudeInconnue ? 'inconnue (niveau de la mer)' : `${formaterNombre(lieu.altitude)} m`}, fuseau ${lieu.fuseau}.</p>
       <h3>Rechercher une commune française</h3>
-      <label for="recherche-commune">Nom de la commune ou code postal</label>
-      <input type="search" id="recherche-commune" data-action="rechercher" autocomplete="off" spellcheck="false" aria-describedby="nombre-resultats" />
+      <div class="champ">
+        <label for="recherche-commune">Nom de la commune ou code postal</label>
+        <input type="search" id="recherche-commune" data-action="rechercher" autocomplete="off" spellcheck="false" aria-describedby="nombre-resultats" />
+      </div>
       <p id="nombre-resultats" role="status" class="statut"></p>
       <div id="resultats-recherche"></div>
 

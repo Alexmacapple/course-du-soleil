@@ -32,10 +32,10 @@ export function blocLieu(etat: Etat): Brut {
 
 export function navigationDate(etat: Etat, cible: string): Brut {
   return html`<div class="navigation-date" role="group" aria-label="Choix du jour">
-    <button type="button" data-action="jour-precedent">Jour précédent</button>
     <label class="champ-date">Jour <input type="date" name="date" data-action="choisir-date" value="${etat.date}" aria-describedby="aide-date erreur-date" required /></label>
     <span class="aide" id="aide-date">Au clavier, validez la date avec Entrée.</span>
     <p class="erreur" id="erreur-date"></p>
+    <button type="button" data-action="jour-precedent">Jour précédent</button>
     <button type="button" data-action="jour-suivant">Jour suivant</button>
     <button type="button" data-action="aujourdhui" data-cible="${cible}">Aujourd’hui</button>
   </div>`;
@@ -79,8 +79,8 @@ export function ecranAujourdhui(etat: Etat, maintenant: number, estAujourdhui: b
   const prochaine = p && !p.veille ? p.cle : null;
   return html`<h1 tabindex="-1">Horaires du ${formaterDateLongue(etat.date)}</h1>
     ${blocLieu(etat)}
-    ${navigationDate(etat, 'aujourdhui')}
     ${estAujourdhui ? html`<p class="prochaine-priere" data-compte-a-rebours>${compteARebours(etat, maintenant, fuseauAppareil)}</p>` : ''}
+    ${navigationDate(etat, 'aujourdhui')}
     <ol class="horaires">${lignes.map((l) => ligneHoraire(l, etat.nomsArabes, l.cle === prochaine))}</ol>
     ${resumeReglages(etat)}`;
 }

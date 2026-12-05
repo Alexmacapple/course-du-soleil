@@ -1,11 +1,11 @@
 // Génère les icônes PNG (180, 192, 512 px) et l'icône SVG : un soleil levant
-// doré sur l'horizon, sur fond vert. PNG encodé à la main (zlib) : aucune dépendance.
+// doré sur l'horizon, sur fond bleu nuit. PNG encodé à la main (zlib) : aucune dépendance.
 //
 // Usage : node scripts/generer-icones.mjs
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { deflateSync } from 'node:zlib';
 
-const FOND = [0x0b, 0x5a, 0x4a];
+const FOND = [0x15, 0x23, 0x3a];
 const SOLEIL = [0xf6, 0xc4, 0x53];
 const dossier = new URL('../public/icones/', import.meta.url);
 mkdirSync(dossier, { recursive: true });
@@ -63,6 +63,6 @@ function png(taille) {
 for (const taille of [180, 192, 512]) writeFileSync(new URL(`icone-${taille}.png`, dossier), png(taille));
 writeFileSync(
   new URL('icone.svg', dossier),
-  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" fill="#0b5a4a"/><path d="M24 56A26 26 0 0 1 76 56Z" fill="#f6c453"/><rect x="18" y="60" width="64" height="4" fill="#f6c453"/></svg>\n`,
+  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" fill="#15233a"/><path d="M24 56A26 26 0 0 1 76 56Z" fill="#f6c453"/><rect x="18" y="60" width="64" height="4" fill="#f6c453"/></svg>\n`,
 );
 console.log('Icônes écrites dans public/icones/');

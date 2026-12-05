@@ -1,35 +1,48 @@
 /* Thème clair et sombre selon le système. Contrastes visés : 4,5:1 minimum
-   pour le texte, 3:1 pour les contours de composants (WCAG 2.2 AA). */
+   pour le texte, 3:1 pour les contours de composants (WCAG 2.2 AA).
+   Palette « course du Soleil » : bandeau bleu nuit, soleil doré réservé à la
+   marque et au moment qui vient, actions en bleu ciel profond. Couples
+   calculés le 2026-12-05 : texte 15,5:1, texte doux 7,5:1, accent 8,1:1,
+   soleil sur bandeau 8,6:1 ; thème sombre : 15,1 / 9,7 / 10,4 / 10,4. */
 :root {
   color-scheme: light dark;
-  --fond: #fbfaf6;
+  --fond: #fbf8f2;
   --surface: #ffffff;
-  --texte: #1c1d1f;
-  --texte-doux: #4b4d52;
-  --accent: #0b5a4a;
+  --texte: #1a1f2b;
+  --texte-doux: #4a5162;
+  --accent: #1c4d84;
   --accent-texte: #ffffff;
-  --accent-doux: #e3f1ec;
+  --accent-doux: #e7eef7;
   --mention: #8a3a00;
-  --bordure: #767676;
-  --separateur: #d7d5cf;
-  --focus: #0b5a4a;
+  --bordure: #737885;
+  --separateur: #ddd8cd;
+  --focus: #1c4d84;
+  --bandeau: #15233a;
+  --bandeau-texte: #f6f2ea;
+  --soleil: #f2b544;
+  --soleil-doux: #fcefd0;
+  --soleil-fonce: #8a5a00;
   font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   line-height: 1.5;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --fond: #121416;
-    --surface: #1b1e21;
-    --texte: #eceae4;
-    --texte-doux: #b9b7b1;
-    --accent: #7fd8c3;
-    --accent-texte: #0d1f1a;
-    --accent-doux: #173a32;
+    --fond: #0e1420;
+    --surface: #162033;
+    --texte: #ece8df;
+    --texte-doux: #b5bccb;
+    --accent: #9fc6f0;
+    --accent-texte: #0e1420;
+    --accent-doux: #1d2a40;
     --mention: #ffb37d;
-    --bordure: #8d8f94;
-    --separateur: #33373b;
-    --focus: #7fd8c3;
+    --bordure: #8a93a6;
+    --separateur: #2c3647;
+    --focus: #9fc6f0;
+    --bandeau: #0a101c;
+    --bandeau-texte: #f1ede4;
+    --soleil-doux: #2e2716;
+    --soleil-fonce: #f2c66d;
   }
 }
 
@@ -44,11 +57,22 @@ body {
   background: var(--fond);
   color: var(--texte);
   font-size: 1.0625rem;
+  caret-color: var(--accent);
+}
+
+::selection {
+  background: var(--soleil);
+  color: #1a1405;
 }
 
 a {
   color: var(--accent);
-  text-underline-offset: 0.15em;
+  text-underline-offset: 0.18em;
+  text-decoration-thickness: 1px;
+}
+
+a:hover {
+  text-decoration-thickness: 2px;
 }
 
 :focus-visible {
@@ -77,8 +101,8 @@ h1:focus {
   position: absolute;
   left: 0.5rem;
   top: -4rem;
-  background: var(--accent);
-  color: var(--accent-texte);
+  background: var(--soleil);
+  color: #1a1405;
   padding: 0.5rem 1rem;
   z-index: 10;
 }
@@ -88,47 +112,75 @@ h1:focus {
 }
 
 .entete {
-  background: var(--accent);
-  color: var(--accent-texte);
+  background: var(--bandeau);
+  color: var(--bandeau-texte);
   padding: 0.75rem 1rem 0;
 }
 
+.entete-interieur {
+  /* Même colonne que le contenu : 46rem moins le retrait de main. */
+  max-width: 44rem;
+  margin: 0 auto;
+}
+
 .nom-application {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
   margin: 0;
   font-weight: 700;
   font-size: 1.15rem;
+  letter-spacing: -0.01em;
+}
+
+.nom-application svg {
+  width: 1.6rem;
+  height: 1.6rem;
+  flex: none;
 }
 
 .navigation {
   display: flex;
-  flex-wrap: wrap;
   gap: 0.25rem;
   list-style: none;
-  margin: 0.5rem 0 0;
+  margin: 0.4rem 0 0;
   padding: 0;
 }
 
 .navigation a {
   display: block;
-  color: var(--accent-texte);
-  padding: 0.6rem 0.8rem;
+  color: var(--bandeau-texte);
+  padding: 0.6rem 0.75rem;
   min-height: 44px;
   text-decoration: none;
   border-bottom: 4px solid transparent;
 }
 
 .navigation a[aria-current='page'] {
-  border-bottom-color: currentColor;
+  border-bottom-color: var(--soleil);
   font-weight: 700;
 }
 
 .navigation a:hover {
   text-decoration: underline;
+  text-decoration-color: var(--soleil);
 }
 
 .navigation a:focus-visible {
-  outline-color: var(--accent-texte);
+  outline-color: var(--soleil);
   outline-offset: -3px;
+}
+
+/* Quatre entrées sur une ligne dès 360 px de large. */
+@media (max-width: 30rem) {
+  .navigation {
+    gap: 0;
+    justify-content: space-between;
+  }
+
+  .navigation a {
+    padding: 0.6rem 0.45rem;
+  }
 }
 
 main {
@@ -140,12 +192,15 @@ main {
 h1 {
   font-size: 1.6rem;
   line-height: 1.25;
-  margin: 0.5rem 0 0.75rem;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+  margin: 0.5rem 0 0.5rem;
 }
 
 h2 {
   font-size: 1.3rem;
-  margin-top: 2rem;
+  margin: 2.25rem 0 0.75rem;
+  text-wrap: balance;
 }
 
 h3 {
@@ -165,8 +220,10 @@ h3 {
 }
 
 .note {
-  border-left: 4px solid var(--mention);
-  padding: 0.25rem 0.75rem;
+  border: 1px solid var(--separateur);
+  background: var(--surface);
+  border-radius: 0.5rem;
+  padding: 0.5rem 0.75rem;
 }
 
 button,
@@ -190,6 +247,10 @@ button:hover {
   background: var(--accent-doux);
 }
 
+button:active {
+  transform: translateY(1px);
+}
+
 button[type='submit'] {
   background: var(--accent);
   color: var(--accent-texte);
@@ -198,9 +259,9 @@ button[type='submit'] {
 input,
 select {
   min-height: 44px;
-  padding: 0.35rem 0.5rem;
+  padding: 0.35rem 0.6rem;
   border: 1px solid var(--bordure);
-  border-radius: 0.3rem;
+  border-radius: 0.4rem;
   background: var(--surface);
   max-width: 100%;
 }
@@ -218,13 +279,77 @@ input[aria-invalid='true'] {
   border: 2px solid var(--mention);
 }
 
-.navigation-date,
 .actions-mois {
   display: flex;
   flex-wrap: wrap;
   gap: 0.5rem;
   align-items: end;
   margin: 1rem 0;
+}
+
+/* Barre du jour : date, précédent, suivant, puis aujourd'hui, dans l'ordre du
+   code pour que la tabulation suive l'ordre visuel à toutes les largeurs. */
+.navigation-date {
+  display: grid;
+  grid-template-columns: minmax(9.5rem, 12rem) auto auto 1fr;
+  grid-template-areas:
+    'date precedent suivant aujourdhui'
+    'aide aide aide aide'
+    'erreur erreur erreur erreur';
+  gap: 0.25rem 0.5rem;
+  align-items: end;
+  margin: 1.25rem 0 0.5rem;
+}
+
+.navigation-date [data-action='jour-precedent'] {
+  grid-area: precedent;
+}
+
+.navigation-date .champ-date {
+  grid-area: date;
+}
+
+.navigation-date [data-action='jour-suivant'] {
+  grid-area: suivant;
+}
+
+.navigation-date [data-action='aujourdhui'] {
+  grid-area: aujourdhui;
+  justify-self: end;
+}
+
+.navigation-date .aide {
+  grid-area: aide;
+  font-size: 0.875rem;
+  margin: 0;
+}
+
+.navigation-date .erreur {
+  grid-area: erreur;
+}
+
+@media (max-width: 34rem) {
+  .navigation-date {
+    grid-template-columns: 1fr 1fr;
+    grid-template-areas:
+      'date date'
+      'aide aide'
+      'erreur erreur'
+      'precedent suivant'
+      'aujourdhui aujourdhui';
+  }
+
+  .navigation-date button {
+    width: 100%;
+  }
+
+  .navigation-date [data-action='aujourdhui'] {
+    justify-self: stretch;
+  }
+
+  .navigation-date .champ-date input {
+    width: 100%;
+  }
 }
 
 .champ-date {
@@ -236,9 +361,11 @@ input[aria-invalid='true'] {
 .prochaine-priere {
   font-size: 1.15rem;
   font-weight: 600;
-  background: var(--accent-doux);
+  background: var(--soleil-doux);
+  border: 1px solid color-mix(in srgb, var(--soleil) 55%, transparent);
   padding: 0.75rem 1rem;
-  border-radius: 0.5rem;
+  border-radius: 0.6rem;
+  margin: 1rem 0;
 }
 
 .horaires {
@@ -279,18 +406,22 @@ input[aria-invalid='true'] {
 }
 
 .horaire.prochaine {
-  background: var(--accent-doux);
-  border-left: 6px solid var(--accent);
+  background: var(--soleil-doux);
+  border: 1px solid color-mix(in srgb, var(--soleil) 55%, transparent);
+  border-radius: 0.6rem;
+  padding-inline: 0.75rem;
 }
 
 .etiquette {
   display: inline-block;
-  font-size: 0.85rem;
+  font-size: 0.8rem;
   font-weight: 700;
+  color: var(--soleil-fonce);
   border: 1px solid currentColor;
   border-radius: 1rem;
   padding: 0 0.5rem;
   margin-left: 0.25rem;
+  vertical-align: 0.1em;
 }
 
 .mentions {
@@ -314,7 +445,8 @@ input[aria-invalid='true'] {
 }
 
 .lien-calcul {
-  font-size: 0.95rem;
+  font-size: 0.875rem;
+  justify-self: start;
 }
 
 .arabe {
@@ -397,7 +529,7 @@ tbody th {
 }
 
 tr.actuelle {
-  background: var(--accent-doux);
+  background: var(--soleil-doux);
 }
 
 .estime {
@@ -437,6 +569,7 @@ legend {
 .champ {
   display: flex;
   flex-direction: column;
+  gap: 0.25rem;
   margin: 0.75rem 0;
 }
 
@@ -460,7 +593,7 @@ legend {
 
 .grille-ajustements {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
   gap: 0 1rem;
 }
 
@@ -497,6 +630,7 @@ legend {
     --texte: #000;
     --texte-doux: #333;
     --accent-doux: #eee;
+    --soleil-doux: #eee;
     --separateur: #999;
   }
 

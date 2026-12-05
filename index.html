@@ -9,7 +9,7 @@
     />
     <meta name="description" content="Heures de l'aube, du midi, de l'après-midi, du coucher et de la nuit, calculées sur l'appareil d'après la course du Soleil, pour toute latitude, avec le détail de chaque calcul." />
     <meta name="color-scheme" content="light dark" />
-    <meta name="theme-color" content="#0b5a4a" />
+    <meta name="theme-color" content="#15233a" />
     <title>Course du Soleil</title>
     <link rel="manifest" href="./manifest.webmanifest" />
     <link rel="icon" href="./icones/icone.svg" type="image/svg+xml" />
@@ -19,15 +19,20 @@
   <body>
     <a class="lien-evitement" href="#contenu" data-action="aller-au-contenu">Aller au contenu</a>
     <header class="entete">
-      <p class="nom-application">Course du Soleil</p>
-      <nav aria-label="Navigation principale">
-        <ul class="navigation">
-          <li><a href="#/" data-ecran="aujourdhui">Aujourd’hui</a></li>
-          <li><a href="#/comparaison" data-ecran="comparaison">Comparaison</a></li>
-          <li><a href="#/mois" data-ecran="mois">Mois</a></li>
-          <li><a href="#/reglages" data-ecran="reglages">Réglages</a></li>
-        </ul>
-      </nav>
+      <div class="entete-interieur">
+        <p class="nom-application">
+          <svg viewBox="0 0 32 32" aria-hidden="true" focusable="false"><path d="M6 19a10 10 0 0 1 20 0Z" fill="#f2b544" /><rect x="3" y="21.5" width="26" height="2" rx="1" fill="#f2b544" /></svg>
+          Course du Soleil
+        </p>
+        <nav aria-label="Navigation principale">
+          <ul class="navigation">
+            <li><a href="#/" data-ecran="aujourdhui">Aujourd’hui</a></li>
+            <li><a href="#/comparaison" data-ecran="comparaison">Comparaison</a></li>
+            <li><a href="#/mois" data-ecran="mois">Mois</a></li>
+            <li><a href="#/reglages" data-ecran="reglages">Réglages</a></li>
+          </ul>
+        </nav>
+      </div>
     </header>
     <main id="contenu" tabindex="-1"></main>
     <p id="annonce" class="visuellement-cache" role="status"></p>
