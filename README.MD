@@ -2,7 +2,7 @@
 
 Heures de l'aube au coucher du Soleil, calculées sur l'appareil pour toute latitude, hors ligne, chaque calcul détaillé.
 
-En ligne : https://alexmacapple.github.io/course-du-soleil/
+**[Ouvrir l'application](https://alexmacapple.github.io/course-du-soleil/)** : https://alexmacapple.github.io/course-du-soleil/
 
 ---
 
@@ -15,7 +15,7 @@ En ligne : https://alexmacapple.github.io/course-du-soleil/
 
 ## Installation sur téléphone ou tablette
 
-Ouvrir l'adresse ci-dessus une fois avec une connexion, puis :
+Ouvrir l'application une fois avec une connexion, puis :
 
 - iPhone et iPad : Safari, bouton Partager, « Sur l'écran d'accueil » ;
 - Android : Chrome, « Installer l'application ».
