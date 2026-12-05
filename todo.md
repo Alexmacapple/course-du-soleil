@@ -21,6 +21,6 @@
 - [x] Contrôle d'accessibilité sur rendu réel (accesslint, contrastes calculés, clavier)
 - [ ] Test VoiceOver de l'écran Aujourd'hui : attend l'accord explicite d'Alex
 - [x] Contre-audit indépendant (Fable et ShipGuard), puis corrections : `docs/rapport-contre-audit.md`, commits `039b4e7` et `d959b0b` sur `main`
-- [ ] Conditions de réutilisation des données IMCCE de test, avant tout dépôt public
+- [ ] Données IMCCE de test : demander l'autorisation du LTE ou retirer le fichier du dépôt public (décision d'Alex, `docs/sources-et-licences.md`)
 - [ ] Confirmer les décisions prises pendant le contre-audit (`contraintes.md`, dernière section)
 - [ ] Création du dépôt GitHub public et de GitHub Pages (après accord d'Alex)

@@ -7,8 +7,8 @@ import { LIBELLES_REGLE } from './aujourdhui';
 
 type Option = { valeur: string; libelle: string; aide?: string };
 
-function radios(nom: string, legende: string, options: Option[], actuelle: string): Brut {
-  return html`<fieldset class="groupe">
+function radios(nom: string, legende: string, options: Option[], actuelle: string, desactive = false): Brut {
+  return html`<fieldset class="groupe" data-groupe="${nom}"${desactive ? html` disabled` : ''}>
     <legend>${legende}</legend>
     ${options.map(
       (o, i) => html`<div class="choix">
@@ -98,6 +98,7 @@ export function ecranReglages(etat: Etat): Brut {
           { valeur: 'plafond', libelle: 'Aussi quand l’horaire tombe au-delà de la limite (usage d’adhan et PrayTimes) (par défaut)', aide: 'En été aux latitudes de la France, Fajr devient plus tardif et Isha plus précoce ; l’écart dépend de la méthode, voir l’écran Comparaison.' },
         ],
         r.applicationHauteLatitude ?? 'plafond',
+        r.regleHauteLatitude === 'latitude-proche',
       )}
     </section>
 

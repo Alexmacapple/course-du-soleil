@@ -268,6 +268,11 @@ document.addEventListener('change', (evenement) => {
   const cible = evenement.target as HTMLInputElement;
   if (cible.dataset.reglage && cible.checked) {
     changerReglages({ [cible.dataset.reglage]: cible.value } as Partial<Reglages>);
+    // Le choix d'application est sans effet avec la latitude la plus proche (r1-z04-009).
+    if (cible.dataset.reglage === 'regleHauteLatitude') {
+      const groupe = document.querySelector<HTMLFieldSetElement>('fieldset[data-groupe="applicationHauteLatitude"]');
+      if (groupe) groupe.disabled = cible.value === 'latitude-proche';
+    }
   } else if (cible.dataset.ajustement) {
     // Saisie que le navigateur rejette (lettres dans un champ numérique) : value
     // vaut alors '' et serait lue comme 0.

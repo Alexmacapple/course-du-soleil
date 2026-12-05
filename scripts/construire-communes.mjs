@@ -6,9 +6,11 @@
 //   d'après le Code officiel géographique de l'INSEE et Admin Express de l'IGN ;
 // - altitude de ce point : service d'altimétrie de l'IGN (Géoplateforme),
 //   ressource ign_rge_alti_wld. Sans donnée (−99 999 : Nouvelle-Calédonie,
-//   Polynésie, mais aussi quelques communes littorales ou insulaires de
-//   métropole et des Antilles dont le point tombe hors de la couverture),
-//   l'altitude est null : calcul au niveau de la mer, signalé à l'écran.
+//   Polynésie, Wallis-et-Futuna, Terres australes, Clipperton, hors de la
+//   couverture), l'altitude est null : calcul au niveau de la mer, signalé à
+//   l'écran. Un relief mondial (Copernicus) a été écarté : dans le Pacifique,
+//   67 points sur 84 sont le centre géométrique de la commune, souvent en
+//   montagne (Hitiaa O Te Ra : 1 396 m pour un village du littoral).
 //
 // Les lots de 1 000 points donnent ± 2 m par rapport à une requête point par
 // point (mesuré le 2026-12-05) : effet inférieur à la seconde sur les horaires.
@@ -109,7 +111,12 @@ async function altitudes(points, tentative = 1) {
   }
   const { elevations } = await reponse.json();
   if (elevations.length !== points.length) throw new Error(`Altimétrie IGN : ${elevations.length} valeurs pour ${points.length} points`);
-  return elevations.map((z) => (z < -1000 ? null : Math.max(0, Math.round(z))));
+  const resultats = elevations.map((z) => (z < -1000 ? null : Math.max(0, Math.round(z))));
+  // Dans un lot de 1 000 points, le service rend −99 999 pour certains points
+  // couverts (Calvi, Bonifacio, Port-Louis) qu'il résout seul : on les
+  // redemande un par un (mesuré le 2026-12-05 : 20 communes sur 110).
+  if (points.length > 1) for (const [j, z] of resultats.entries()) if (z === null) resultats[j] = (await altitudes([points[j]]))[0];
+  return resultats;
 }
 
 const reponse = await appeler(API_GEO);

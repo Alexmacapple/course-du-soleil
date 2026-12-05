@@ -8,7 +8,11 @@ Inventaire des données tierces enregistrées dans le dépôt, à relire avant d
 
 ## Données de test
 
-- `tests/references/imcce-2026.json` : éphémérides de l'IMCCE (Observatoire de Paris), service Miriade, récupérées par `scripts/recuperer-references-imcce.mjs`. **Conditions de réutilisation non vérifiées.** À confirmer auprès de l'IMCCE avant de publier le dépôt ; à défaut, retirer ce fichier du dépôt public et le régénérer localement avec le script.
+- `tests/references/imcce-2026.json` : éphémérides de l'IMCCE (Observatoire de Paris), service Miriade, récupérées par `scripts/recuperer-references-imcce.mjs`. **Publication non autorisée en l'état** (recherche du 2026-12-05) :
+  - les mentions légales de l'IMCCE (https://www.imcce.fr/mentions-legales) permettent d'utiliser ses données « as an example to illustrate documents if the source is clearly identified », mais renvoient toute reproduction de données à une demande d'autorisation (formulaire des mentions légales) et réservent l'usage professionnel ou commercial ;
+  - la page Miriade (https://ssp.imcce.fr/webservices/miriade/) ne donne aucune licence, seulement le remerciement « This research has made use of LTE's Miriade VO tool. » ; `ssp.imcce.fr/terms/` répond 404 ;
+  - le service voisin OPALE du même laboratoire (LTE, ex-IMCCE) publie ses données sous Licence Ouverte 2.0, ce qui ne s'étend pas à Miriade.
+  Deux issues avant un dépôt public : obtenir l'autorisation écrite du LTE (Observatoire de Paris) avec la licence applicable, ou retirer ce fichier du dépôt public et le régénérer localement avec le script.
 
 ## Dépendance de test
 
@@ -16,5 +20,5 @@ Inventaire des données tierces enregistrées dans le dépôt, à relire avant d
 
 ## Fuseaux horaires des Terres australes
 
-- Crozet : `Indian/Reunion` (UTC+4), d'après le commentaire du fichier `africa` de la base tz relayé sur la liste tz@iana.org.
-- Îles Éparses : `Indian/Mayotte` (UTC+3). Hypothèse : aucune source officielle trouvée ; territoire sans population permanente.
+- Crozet : `Indian/Reunion` (UTC+4), d'après le commentaire du fichier `africa` de la base tz relayé sur la liste tz@iana.org ; concorde avec le décret n° 2017-292 (Crozet à UTC+4).
+- Îles Éparses (Europa, Bassas da India, Juan de Nova, Glorieuses, Tromelin) : `Indian/Mayotte` (UTC+3), heure légale fixée par le décret n° 2017-292 du 6 mars 2017 relatif au temps légal français, art. 4, III, 3° (« en ajoutant trois heures au temps légal de base »). Texte lu dans une reproduction (legisocial.fr), pas encore sur Légifrance. L'heure pratiquée par les détachements, notamment à Tromelin, n'est pas établie.

@@ -115,6 +115,11 @@ describe('libellés de la règle de haute latitude (z04-002, z04-003, z04-011)',
     expect(h).not.toMatch(/value="si-inexistant"[^>]*checked/);
     expect(texte(ecranReglages(etat()))).toMatch(/PrayTimes\) \(par défaut\)/);
   });
+  it('r1-z04-009 : le choix d’application est désactivé avec la latitude la plus proche, actif sinon', () => {
+    const groupe = /<fieldset[^>]*data-groupe="applicationHauteLatitude"[^>]*>/;
+    expect(ecranReglages(etat({ reglages: { regleHauteLatitude: 'latitude-proche' } })).html.match(groupe)?.[0]).toContain(' disabled');
+    expect(ecranReglages(etat()).html.match(groupe)?.[0]).not.toContain('disabled');
+  });
   it('l’aide du mode plafond n’avance pas un chiffre propre à ISNA', () => {
     expect(texte(ecranReglages(etat()))).not.toContain('28 minutes');
   });
