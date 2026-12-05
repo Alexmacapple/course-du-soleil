@@ -1,13 +1,49 @@
 # Course du Soleil
 
-Application web installable et hors ligne qui calcule les horaires de prière pour toute latitude et montre le détail de chaque calcul.
+Heures de l'aube au coucher du Soleil, calculées sur l'appareil pour toute latitude, hors ligne, chaque calcul détaillé.
+
+En ligne : https://alexmacapple.github.io/course-du-soleil/
 
 ---
 
 ## Vue d'ensemble
 
-Projet au stade du cadrage : aucune ligne de code. Les décisions sont dans `contraintes.md`, les faits sourcés dans `docs/sources-methodes-calcul.md`, la suite dans `todo.md`.
+- Cinq écrans : Aujourd'hui, Comparaison des méthodes, Mois (imprimable), Réglages, et le détail du calcul de chaque horaire.
+- Lieu : 35 014 communes françaises avec leur altitude, ou des coordonnées et un fuseau saisis pour un lieu à l'étranger.
+- Calcul : algorithmes astronomiques de Jean Meeus, validés contre les éphémérides de l'IMCCE (Observatoire de Paris) ; règles des hautes latitudes jusqu'aux zones polaires.
+- Accessibilité visée : WCAG 2.2 AA, thème clair et sombre.
+
+## Installation sur téléphone ou tablette
+
+Ouvrir l'adresse ci-dessus une fois avec une connexion, puis :
+
+- iPhone et iPad : Safari, bouton Partager, « Sur l'écran d'accueil » ;
+- Android : Chrome, « Installer l'application ».
+
+L'application s'ouvre ensuite en plein écran et fonctionne sans connexion. Internet ne sert qu'aux mises à jour.
+
+## Développement
+
+```bash
+npm ci --ignore-scripts
+npm test          # tests du moteur et de l'application
+npm run build     # construction dans dist/
+npm run apercu    # serveur local sur http://127.0.0.1:4173/
+```
+
+Chaque push sur `main` teste, construit et publie sur GitHub Pages (`.github/workflows/pages.yml`).
+
+Les 294 tests de comparaison à l'IMCCE sont sautés sans le fichier de référence, absent du dépôt : `node scripts/recuperer-references-imcce.mjs` le régénère en local.
+
+## Documentation
+
+- Décisions et contraintes : `contraintes.md`
+- Sources, données et licences : `docs/sources-et-licences.md`
+- Méthodes de calcul et leurs sources : `docs/sources-methodes-calcul.md`
+- Validation du moteur et de l'application : `docs/rapport-validation-moteur.md`, `docs/rapport-validation-application.md`
+- Contre-audit indépendant : `docs/rapport-contre-audit.md`
 
 ---
 
 Date de création : 2026-12-05
+Dernière mise à jour : 2026-12-05

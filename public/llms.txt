@@ -1,6 +1,6 @@
 # Course du Soleil
 
-> Application web hors ligne qui calcule sur l'appareil les horaires de prière (aube, midi, après-midi, coucher, nuit) à partir de la position du Soleil, pour toute latitude, avec le détail de chaque calcul. Astronomie : algorithmes de Jean Meeus, validés contre l'IMCCE (Observatoire de Paris). Communes françaises : API Géo et altimétrie de l'IGN, Licence Ouverte Etalab 2.0.
+> Application web hors ligne : heures de l'aube au coucher du Soleil (aube, midi, après-midi, coucher, nuit), calculées sur l'appareil pour toute latitude, avec le détail de chaque calcul. Astronomie : algorithmes de Jean Meeus, validés contre l'IMCCE (Observatoire de Paris). Communes françaises : API Géo et altimétrie de l'IGN, Licence Ouverte Etalab 2.0.
 
 ## Écrans
 

@@ -20,9 +20,10 @@
 - [x] PWA hors ligne, cinq écrans : `docs/rapport-validation-application.md`
 - [x] Contrôle d'accessibilité sur rendu réel (accesslint, contrastes calculés, clavier)
 - [ ] Test VoiceOver de l'écran Aujourd'hui : attend l'accord explicite d'Alex
-- [x] Contre-audit indépendant (Fable et ShipGuard), puis corrections : `docs/rapport-contre-audit.md`, commits `039b4e7` et `d959b0b` sur `main`
+- [x] Contre-audit indépendant (Fable et ShipGuard), puis corrections : `docs/rapport-contre-audit.md`, commits `b9ac30f` et `a48c486` sur `main`
 - [x] Données IMCCE de test retirées du suivi Git (décision d'Alex, 2026-12-05)
-- [ ] Avant publication : historique sans le fichier IMCCE (`docs/sources-et-licences.md`)
+- [x] Historique Git sans les données IMCCE, 2026-12-05 (sauvegarde avant réécriture hors dépôt)
 - [x] Décisions du contre-audit confirmées par Alex, 2026-12-05 (`contraintes.md`, dernière section)
-- [ ] Avant publication : relire sur Légifrance le décret n° 2017-292, art. 4 (fuseau des Îles Éparses)
-- [ ] Création du dépôt GitHub public et de GitHub Pages (après accord d'Alex)
+- [x] Décret n° 2017-292, art. 4, vérifié sur Légifrance le 2026-12-05 : fuseaux des Terres australes conformes
+- [x] Dépôt public https://github.com/Alexmacapple/course-du-soleil et site https://alexmacapple.github.io/course-du-soleil/ (accord d'Alex, 2026-12-05)
+- [ ] Vérifier l'installation sur un vrai téléphone et une vraie tablette

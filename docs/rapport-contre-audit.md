@@ -1,6 +1,6 @@
 # Rapport du contre-audit (2026-12-05)
 
-Base auditée : commit `9a79698` (goal 2). Corrections : commits `039b4e7` et `d959b0b`, fusionnés dans `main` ; reliquats traités le 2026-12-05 (section « Constats ShipGuard partiellement corrigés »).
+Base auditée : commit `05ff2b1` (goal 2). Corrections : commits `b9ac30f` et `a48c486`, fusionnés dans `main` ; reliquats traités le 2026-12-05 (section « Constats ShipGuard partiellement corrigés »).
 
 ## Verdict
 
