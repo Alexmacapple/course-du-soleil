@@ -32,6 +32,21 @@ describe('Asr quand le Soleil reste au ras de l’horizon', () => {
     expect(h.asr.instant).toBeGreaterThan(h.dhohr.instant);
     expect(h.asr.instant).toBeLessThan(h.maghrib.instant);
   });
+  test('Tromsø le 25 novembre : latitude de repli = la plus proche où l’Asr existe, au pas de 0,5°', () => {
+    const jour = calculerHoraires(tromso, '2026-11-25').horaires;
+    // Le Soleil se lève encore : seul l'Asr est estimé, pas toute la journée.
+    expect(jour.maghrib.statut).toBe('astronomique');
+    const asr = jour.asr;
+    const repli = asr.latitudeDeRepli as number;
+    // Deux pas de 0,5° sont nécessaires ce jour-là : la boucle de repli est exercée.
+    expect(repli).toBeCloseTo(tromso.latitude - 1, 6);
+    const a = calculerHoraires({ ...tromso, latitude: repli }, '2026-11-25').horaires.asr;
+    expect(a.statut).toBe('astronomique');
+    expect(Math.abs(a.instant - asr.instant)).toBeLessThan(1000);
+    // Un pas plus près du lieu, l'Asr n'existe pas encore.
+    const plusPres = Math.min(repli + 0.5, tromso.latitude);
+    expect(calculerHoraires({ ...tromso, latitude: plusPres }, '2026-11-25').horaires.asr.statut).toBe('estime');
+  });
   test('tous les jours de 2026 de 64° à 72° se calculent sans exception', () => {
     for (let lat = 64; lat <= 72; lat += 0.5) {
       for (let j = 0; j < 365; j += 1) {

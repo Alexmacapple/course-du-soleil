@@ -33,8 +33,9 @@ export function blocLieu(etat: Etat): Brut {
 export function navigationDate(etat: Etat, cible: string): Brut {
   return html`<div class="navigation-date" role="group" aria-label="Choix du jour">
     <button type="button" data-action="jour-precedent">Jour précédent</button>
-    <label class="champ-date">Jour <input type="date" name="date" data-action="choisir-date" value="${etat.date}" aria-describedby="aide-date" required /></label>
+    <label class="champ-date">Jour <input type="date" name="date" data-action="choisir-date" value="${etat.date}" aria-describedby="aide-date erreur-date" required /></label>
     <span class="aide" id="aide-date">Au clavier, validez la date avec Entrée.</span>
+    <p class="erreur" id="erreur-date"></p>
     <button type="button" data-action="jour-suivant">Jour suivant</button>
     <button type="button" data-action="aujourdhui" data-cible="${cible}">Aujourd’hui</button>
   </div>`;

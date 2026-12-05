@@ -226,9 +226,35 @@ describe('fuseau sans commune proche (B3 Fable)', () => {
     expect(h.startsWith('<option value="" selected>')).toBe(true);
     expect((h.match(/ selected/g) ?? []).length).toBe(1);
   });
-  it('commune proche : son fuseau en tête et sélectionné', async () => {
+  it('commune proche (Jersey, Londres) : son fuseau proposé en tête, jamais présélectionné', async () => {
     const { optionsFuseaux } = await import('../src/app/ecrans/reglages');
-    const h = optionsFuseaux(4.35, 'Europe/Paris', 'Europe/Paris').html;
-    expect(h.startsWith('<option value="Europe/Paris" selected>')).toBe(true);
+    const h = optionsFuseaux(-2.1, '', 'Europe/Paris').html;
+    expect(h.startsWith('<option value="" selected>')).toBe(true);
+    expect(h).toMatch(/^<option value="" selected>[^<]*<\/option><option value="Europe\/Paris">Europe\/Paris \(fuseau de la commune française la plus proche\)<\/option>/);
+    expect((h.match(/ selected/g) ?? []).length).toBe(1);
+  });
+  it('choix fait par la personne : gardé sélectionné', async () => {
+    const { optionsFuseaux } = await import('../src/app/ecrans/reglages');
+    const h = optionsFuseaux(-0.1, 'Europe/London', 'Europe/Paris').html;
+    expect(h).toContain('<option value="Europe/London" selected>');
+    expect(h).not.toContain('<option value="" selected>');
+  });
+  it('état stocké : altitude négative refusée', () => {
+    expect(lireEtat(JSON.stringify({ lieu: { nom: 'X', latitude: 1, longitude: 2, altitude: -5, fuseau: 'Europe/Paris' } })).lieu).toEqual(LIEU_PAR_DEFAUT);
+  });
+  it('état stocké : avance de l’Imsak hors de 0 à 60 refusée', () => {
+    const defaut = lireEtat('{}').reglages.imsakMinutes;
+    expect(lireEtat(JSON.stringify({ reglages: { imsakMinutes: 600 } })).reglages.imsakMinutes).toBe(defaut);
+    expect(lireEtat(JSON.stringify({ reglages: { imsakMinutes: 61 } })).reglages.imsakMinutes).toBe(defaut);
+    expect(lireEtat(JSON.stringify({ reglages: { imsakMinutes: 60 } })).reglages.imsakMinutes).toBe(60);
+  });
+});
+
+describe('minuteur : jour consulté qui devient aujourd’hui (vérification indépendante)', () => {
+  it('on regardait demain ; à minuit, demain devient aujourd’hui : nouveau rendu pour le bandeau', () => {
+    expect(decisionMinuteur({ dateAffichee: '2026-06-21', jourAuRendu: '2026-06-20', jourCourant: '2026-06-21', prochaineAuRendu: null, prochaineCourante: 'fajr' })).toEqual({ action: 'rendre', date: '2026-06-21' });
+  });
+  it('on regardait un autre jour : rien ne change à minuit', () => {
+    expect(decisionMinuteur({ dateAffichee: '2026-07-14', jourAuRendu: '2026-06-20', jourCourant: '2026-06-21', prochaineAuRendu: null, prochaineCourante: null })).toEqual({ action: 'rien', date: '2026-07-14' });
   });
 });

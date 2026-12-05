@@ -6,3 +6,8 @@
 - 2026-12-05 : les angles « français » (UOIF 12°, Grande Mosquée de Paris 18° ou 12°) ne viennent que de bibliothèques et d'éditeurs d'applications. Ne pas les présenter comme des faits institutionnels.
 - 2026-12-05 : un service worker qui « marche » en ligne peut ne rien servir : la requête retombe silencieusement sur le réseau. Prouver le hors-ligne par `deliveryType` (`cache-storage`) ou serveur arrêté, jamais par l'affichage en ligne.
 - 2026-12-05 : dans une application à routage par ancre, le lien d'évitement `#contenu` est une route. Tester chaque lien interne depuis un autre écran que l'accueil.
+- 2026-12-05 : un test qui relit la table qu'il vérifie (angles des méthodes) ne protège rien : la mutation passe. Recopier les valeurs attendues depuis la source documentaire, puis prouver le test par mutation.
+- 2026-12-05 : au solstice, les nuits précédente et suivante ne diffèrent que de quelques secondes ; un test qui doit distinguer deux définitions de la nuit se place loin du solstice.
+- 2026-12-05 : dans Chrome, recréer ou modifier le DOM pendant la saisie d'un `input type="date"` relance la saisie du segment et peut faire perdre le focus ; un événement `change` synthétique ne le montre pas. Tester la saisie par de vraies touches.
+- 2026-12-05 : une règle par nom de lieu (« Crozet ») attrape aussi les homonymes de métropole. Borner chaque exception à sa collectivité et comparer la base avant et après reconstruction.
+- 2026-12-05 : un test de repli qui tombe juste au premier pas n'exerce pas la boucle : choisir un cas qui demande plusieurs pas (Tromsø le 25 novembre, deux pas) et le vérifier par mutation.

@@ -43,8 +43,9 @@ export function ecranMois(etat: Etat): Brut {
     <p class="lieu"><span class="lieu-nom">${etat.lieu.nom}</span>${etat.lieu.detail ? ` (${etat.lieu.detail})` : ''}, heures du fuseau ${etat.lieu.fuseau}.</p>
     ${etat.lieu.altitudeInconnue ? html`<p class="note">Altitude inconnue pour cette commune : lever et coucher calculés au niveau de la mer.</p>` : ''}
     <div class="actions-mois">
-      <label class="champ-date">Mois <input type="month" name="mois" data-action="choisir-mois" value="${mois}" placeholder="AAAA-MM" pattern="[0-9]{4}-[0-9]{2}" aria-describedby="format-mois" required /></label>
+      <label class="champ-date">Mois <input type="month" name="mois" data-action="choisir-mois" value="${mois}" placeholder="AAAA-MM" pattern="[0-9]{4}-[0-9]{2}" aria-describedby="format-mois erreur-mois" required /></label>
       <span class="aide" id="format-mois">Format : année et mois, par exemple 2026-06 ; au clavier, validez avec Entrée.</span>
+    <p class="erreur" id="erreur-mois"></p>
       <button type="button" data-action="imprimer">Imprimer le mois</button>
     </div>
     <div class="defilement-tableau" tabindex="0" role="region" aria-labelledby="titre-mois">

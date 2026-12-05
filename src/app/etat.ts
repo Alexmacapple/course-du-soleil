@@ -127,7 +127,11 @@ export type EntreeMinuteur = {
  */
 export function decisionMinuteur(e: EntreeMinuteur): { action: 'rien' | 'texte' | 'rendre'; date: string } {
   const suivaitAujourdhui = e.dateAffichee === e.jourAuRendu;
-  if (e.jourCourant !== e.jourAuRendu) return suivaitAujourdhui ? { action: 'rendre', date: e.jourCourant } : { action: 'rien', date: e.dateAffichee };
+  if (e.jourCourant !== e.jourAuRendu) {
+    if (suivaitAujourdhui) return { action: 'rendre', date: e.jourCourant };
+    // Le jour consulté (demain) devient aujourd'hui : le bandeau doit apparaître.
+    return e.dateAffichee === e.jourCourant ? { action: 'rendre', date: e.dateAffichee } : { action: 'rien', date: e.dateAffichee };
+  }
   if (!suivaitAujourdhui) return { action: 'rien', date: e.dateAffichee };
   if (e.prochaineCourante !== e.prochaineAuRendu) return { action: 'rendre', date: e.dateAffichee };
   return { action: 'texte', date: e.dateAffichee };

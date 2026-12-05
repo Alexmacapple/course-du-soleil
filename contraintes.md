@@ -107,3 +107,19 @@ Source : `docs/rapport-validation-moteur.md`.
 - Service worker : rechercher en cache avec `ignoreVary: true`, car un script de module envoie `Origin` et certains serveurs répondent `Vary: Origin`. Pas de `skipWaiting` : une nouvelle version attend la fermeture des onglets.
 - Routage par ancre : toute ancre interne (`#contenu`) est lue comme une route ; un lien interne doit déplacer le focus sans changer l'adresse.
 - Accesslint n'audite que le thème clair : les contrastes du thème sombre se vérifient à part (calcul WCAG des couples de couleurs).
+
+## Décisions et contraintes du contre-audit (2026-12-05)
+
+Prises par Claude pendant les corrections, réversibles, à confirmer par Alex.
+
+- Jour civil : le jour affiché est celui du fuseau du lieu. Le moteur choisit le jour astronomique dont le midi solaire tombe ce jour-là (Wallis-et-Futuna, UTC+12 à longitude ouest). Source : constat B2 du contre-audit Fable, r1-z01-001 de ShipGuard.
+- Asr quand le Soleil reste au ras de l'horizon (un jour par an au nord de 66,6°) : horaire estimé à la latitude la plus proche où la hauteur de l'Asr est atteinte, comme la règle polaire. Avant : exception et écran vide.
+- Correction d'altitude impossible (horizon abaissé jamais atteint, Tromsø à 1 000 m en mai) : horaire du niveau de la mer, sans mention « corrigé ».
+- Imsak : Fajr affiché moins 10 min, ajustement de Fajr compris ; pas d'ajustement propre à l'Imsak.
+- Isha d'Umm al-Qura : 90 min après le Maghrib affiché, corrigé de l'altitude.
+- Prochaine prière : un Isha de la veille qui tombe après minuit reste la prochaine prière tant qu'il n'est pas entré.
+- Fuseau d'un lieu saisi en coordonnées : jamais présélectionné, choix obligatoire. Le fuseau de la commune française la plus proche (moins de 300 km) est seulement proposé en tête de liste : ni la longitude ni la distance ne donnent l'heure légale (Jersey, à 25 km de la Manche, n'est pas à l'heure de Paris).
+- Saisie d'une date au clavier : appliquée à Entrée ou à la sortie du champ. Chrome relance la saisie du segment à chaque modification du DOM voisin, ce qui rendait la saisie impossible.
+- Terres australes : Crozet en `Indian/Reunion` (UTC+4, source base tz) ; Îles Éparses en `Indian/Mayotte` (UTC+3, hypothèse) ; Terre-Adélie placée à la base Dumont-d'Urville.
+- Données IMCCE de test : conditions de réutilisation non vérifiées, bloquant pour un dépôt public (`docs/sources-et-licences.md`).
+- Mode « si-inexistant » (défaut) : avec une méthode à 17° ou plus, Fajr ou Isha saute de 70 à 96 min d'un jour au suivant en métropole (mesure Fable, I5) ; aucun saut avec ISNA 15°. Pèse dans la décision d'Alex sur le mode par défaut.

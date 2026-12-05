@@ -269,7 +269,9 @@ document.addEventListener('change', (evenement) => {
   if (cible.dataset.reglage && cible.checked) {
     changerReglages({ [cible.dataset.reglage]: cible.value } as Partial<Reglages>);
   } else if (cible.dataset.ajustement) {
-    const n = lireAjustement(cible.value);
+    // Saisie que le navigateur rejette (lettres dans un champ numérique) : value
+    // vaut alors '' et serait lue comme 0.
+    const n = cible.validity?.badInput ? null : lireAjustement(cible.value);
     if (!signalerErreur(cible, n === null ? 'Saisissez un nombre entier de minutes entre −60 et 60.' : '')) {
       annoncerStatut('etat-reglages', 'Ajustement non enregistré : valeur invalide.');
       return;
@@ -293,7 +295,15 @@ let dateEnAttente = false;
 function appliquerDate(champ: HTMLInputElement): void {
   dateEnAttente = false;
   const valeur = champ.dataset.action === 'choisir-mois' ? `${champ.value}-01` : champ.value;
-  if (!dateSaisieValide(valeur) || valeur === etat.date) return;
+  const zone = document.getElementById(`erreur-${champ.name}`);
+  if (!dateSaisieValide(valeur)) {
+    champ.setAttribute('aria-invalid', 'true');
+    if (zone) zone.textContent = champ.name === 'mois' ? 'Mois invalide : saisissez un mois entre 1900 et 2199.' : 'Date invalide : saisissez un jour réel entre 1900 et 2199.';
+    return;
+  }
+  champ.removeAttribute('aria-invalid');
+  if (zone) zone.textContent = '';
+  if (valeur === etat.date) return;
   etat.date = valeur;
   rendreEnGardantLeFocus();
 }
@@ -345,7 +355,7 @@ async function proposerFuseaux(): Promise<void> {
       // Base indisponible : seul le tri par longitude reste.
     }
   }
-  const choisi = select.dataset.choixUtilisateur === 'oui' ? select.value : (propose ?? '');
+  const choisi = select.dataset.choixUtilisateur === 'oui' ? select.value : '';
   select.innerHTML = optionsFuseaux(lon, choisi, propose).html;
 }
 
@@ -378,9 +388,12 @@ function tic(): void {
       prochaineCourante: etat.date === jourCourant ? prochaineMaintenant(maintenant) : null,
     });
     if (d.action === 'rien') return;
+    const dateAvant = etat.date;
     etat.date = d.date;
     if (lireRoute().ecran !== 'aujourdhui') {
       jourAuRendu = jourCourant;
+      // Mois et Calcul suivent aussi le nouveau jour, sans voler le focus.
+      if (d.date !== dateAvant) rendreEnGardantLeFocus(false);
       return;
     }
     if (d.action === 'rendre') {

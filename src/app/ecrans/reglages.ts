@@ -32,10 +32,12 @@ export function resultatsRecherche(communes: Commune[], requete: string): Brut {
 export function optionsFuseaux(longitude: number | null, actuel: string, propose: string | null = null): Brut {
   const tries = longitude === null ? fuseauxDisponibles() : suggererFuseaux(longitude, Date.now());
   const zones = propose ? [propose, ...tries.filter((z) => z !== propose)] : tries;
-  // Sans commune proche ni choix fait, aucun fuseau n'est présélectionné : la
-  // longitude seule ne donne pas l'heure légale (Madrid n'est pas à l'heure de Casablanca).
+  // Tant que la personne n'a pas choisi, aucun fuseau n'est présélectionné : ni
+  // la longitude (Madrid n'est pas à l'heure de Casablanca) ni la commune
+  // française la plus proche (Jersey, Londres) ne donnent l'heure légale.
   const aucun = actuel === '' ? html`<option value="" selected>Choisissez le fuseau du lieu</option>` : '';
-  return html`${aucun}${zones.map((z) => html`<option value="${z}"${z === actuel ? html` selected` : ''}>${z}</option>`)}`;
+  const libelle = (z: string) => (z === propose ? `${z} (fuseau de la commune française la plus proche)` : z);
+  return html`${aucun}${zones.map((z) => html`<option value="${z}"${z === actuel ? html` selected` : ''}>${libelle(z)}</option>`)}`;
 }
 
 export function ecranReglages(etat: Etat): Brut {
