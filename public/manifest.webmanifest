@@ -1,8 +1,8 @@
 {
   "id": "./",
-  "name": "Horaires de prière",
-  "short_name": "Prières",
-  "description": "Horaires de prière calculés sur l'appareil, pour toute latitude, avec le détail de chaque calcul.",
+  "name": "Course du Soleil",
+  "short_name": "Soleil",
+  "description": "Heures de l'aube, du midi, de l'après-midi, du coucher et de la nuit, calculées sur l'appareil d'après la course du Soleil, pour toute latitude, avec le détail de chaque calcul.",
   "lang": "fr",
   "dir": "ltr",
   "start_url": "./",

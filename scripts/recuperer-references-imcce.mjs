@@ -36,7 +36,7 @@ for (const lieu of lieux) {
       '-mime=json',
       '-extrap=1',
       '-fmt=timerep:sexagesimal,time:second',
-      '-from=horaires-priere',
+      '-from=course-du-soleil',
     ];
     const url = `${BASE}?${params.join('&')}`;
     const reponse = await fetch(url, { signal: AbortSignal.timeout(60_000) });

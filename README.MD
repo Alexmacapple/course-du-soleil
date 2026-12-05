@@ -1,4 +1,4 @@
-# Horaires de prière
+# Course du Soleil
 
 Application web installable et hors ligne qui calcule les horaires de prière pour toute latitude et montre le détail de chaque calcul.
 

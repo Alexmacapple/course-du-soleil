@@ -27,7 +27,7 @@ const version = empreinte.digest('hex').slice(0, 12);
 const ressources = ['./', ...fichiers.map((f) => `./${f}`)];
 
 const code = `// Généré par scripts/generer-service-worker.mjs : ne pas éditer.
-const CACHE = 'horaires-priere-${version}';
+const CACHE = 'course-du-soleil-${version}';
 const RESSOURCES = ${JSON.stringify(ressources, null, 2)};
 
 // Pas de skipWaiting : une nouvelle version attend la fermeture des onglets
@@ -41,7 +41,7 @@ self.addEventListener('install', (evenement) => {
 
 self.addEventListener('activate', (evenement) => {
   evenement.waitUntil(
-    caches.keys().then((cles) => Promise.all(cles.filter((c) => c.startsWith('horaires-priere-') && c !== CACHE).map((c) => caches.delete(c)))).then(() => self.clients.claim()),
+    caches.keys().then((cles) => Promise.all(cles.filter((c) => c.startsWith('course-du-soleil-') && c !== CACHE).map((c) => caches.delete(c)))).then(() => self.clients.claim()),
   );
 });
 
@@ -63,4 +63,4 @@ self.addEventListener('fetch', (evenement) => {
 });
 `;
 writeFileSync(join(dist, 'sw.js'), code);
-console.log(`sw.js : ${ressources.length} ressources, cache horaires-priere-${version}`);
+console.log(`sw.js : ${ressources.length} ressources, cache course-du-soleil-${version}`);

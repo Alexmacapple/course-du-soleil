@@ -1,4 +1,4 @@
-# À faire : horaires-priere
+# À faire : course-du-soleil
 
 ## Cadrage
 

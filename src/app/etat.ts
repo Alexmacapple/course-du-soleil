@@ -12,7 +12,7 @@ export type Etat = {
   date: string;
 };
 
-const CLE = 'horaires-priere:v1';
+const CLE = 'course-du-soleil:v1';
 
 export const LIEU_PAR_DEFAUT: LieuNomme = {
   nom: 'Paris',

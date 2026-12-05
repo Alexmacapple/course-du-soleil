@@ -1,4 +1,4 @@
-# Contraintes et décisions : horaires-priere
+# Contraintes et décisions : course-du-soleil
 
 Cadrage établi le 2026-12-05 par un entretien de questions-réponses entre Alex et Claude (skill `grilling`, questions Q1 à Q20). Chaque bloc donne la décision, sa source (numéro de question) et sa conséquence. Les faits sourcés sont dans [le rapport de sources](docs/sources-methodes-calcul.md).
 
@@ -64,7 +64,7 @@ Qibla et calendrier hégirien exclus. Source : Q12. Rappels de prière exclus (Q
 
 - Application web installable (PWA), fonctionnant hors ligne, en TypeScript. Source : Q14.
 - Aucune notification ni rappel. Source : Q13.
-- Hébergement GitHub Pages, code public, dépôt `horaires-priere`. La création du dépôt GitHub attend un accord explicite d'Alex. Source : Q15, Q20.
+- Hébergement GitHub Pages, code public, dépôt `course-du-soleil` (nom choisi par Alex le 2026-12-05, à la place de `horaires-priere`, pour un nom moins connoté). La création du dépôt GitHub attend un accord explicite d'Alex. Source : Q15, Q20.
 - Aucun serveur, aucune donnée personnelle envoyée.
 
 ### Choix du lieu

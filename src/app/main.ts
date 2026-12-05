@@ -56,7 +56,7 @@ function rendre(): void {
     const detail = erreur instanceof Error ? erreur.message : String(erreur);
     contenu.innerHTML = `<h1 tabindex="-1">Calcul impossible</h1><p>Les horaires n’ont pas pu être calculés pour ce lieu et ce jour (${echapper(detail)}).</p><p><a href="#/reglages">Vérifier le lieu et les réglages</a></p>`;
   }
-  document.title = `${TITRES[route.ecran]} – Horaires de prière`;
+  document.title = `${TITRES[route.ecran]} – Course du Soleil`;
   for (const lien of document.querySelectorAll<HTMLAnchorElement>('.navigation a')) {
     const actif = lien.dataset.ecran === route.ecran || (route.ecran === 'calcul' && lien.dataset.ecran === 'aujourdhui');
     if (actif) lien.setAttribute('aria-current', 'page');
