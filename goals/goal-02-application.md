@@ -1,7 +1,7 @@
 # Goal 2 : application web installable
 
 ```text
-Contexte : /Users/alex/Claude/projets-actifs/horaires-priere/, dépôt Git autonome local, branche main. Le Goal 1 est accepté : le moteur de src/moteur/ et sa suite de tests font foi et ne changent que par un test rouge préalable.
+Contexte : racine de ce dépôt, dépôt Git autonome local, branche main. Le Goal 1 est accepté : le moteur de src/moteur/ et sa suite de tests font foi et ne changent que par un test rouge préalable.
 
 Mission : livrer une application web installable (PWA), entièrement hors ligne, qui affiche les horaires calculés par le moteur et rend chaque calcul compréhensible.
 

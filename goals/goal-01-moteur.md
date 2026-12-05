@@ -1,7 +1,7 @@
 # Goal 1 : moteur de calcul prouvé
 
 ```text
-Contexte : /Users/alex/Claude/projets-actifs/horaires-priere/, dépôt Git autonome local, branche main, sans remote. Le dépôt parent ~/Claude ignore ce dossier. Ne rien modifier hors de ce dossier, sauf todo.md, lessons.md et contraintes.md du projet.
+Contexte : racine de ce dépôt, dépôt Git autonome local, branche main, sans remote. Le dépôt parent ~/Claude ignore ce dossier. Ne rien modifier hors de ce dossier, sauf todo.md, lessons.md et contraintes.md du projet.
 
 Mission : livrer un moteur TypeScript de calcul des horaires de prière (algorithmes de Meeus) dont la justesse est prouvée contre deux références indépendantes, l'IMCCE et adhan-js, et qui expose chaque étape intermédiaire du calcul.
 
