@@ -141,6 +141,7 @@ h1:focus {
 
 .navigation {
   display: flex;
+  flex-wrap: wrap;
   gap: 0.25rem;
   list-style: none;
   margin: 0.4rem 0 0;
@@ -171,7 +172,8 @@ h1:focus {
   outline-offset: -3px;
 }
 
-/* Quatre entrées sur une ligne dès 360 px de large. */
+/* Quatre entrées sur une ligne dès 360 px de large ; en deçà, ou avec un
+   texte agrandi, le menu passe à la ligne au lieu de déborder. */
 @media (max-width: 30rem) {
   .navigation {
     gap: 0;
@@ -488,10 +490,6 @@ input[aria-invalid='true'] {
   font-size: 1.2rem;
 }
 
-.defilement-tableau {
-  overflow-x: auto;
-}
-
 table {
   border-collapse: collapse;
   width: 100%;
@@ -521,10 +519,73 @@ tbody th {
   white-space: normal;
 }
 
-@media (max-width: 40rem) {
-  th,
-  td {
-    padding: 0.4rem 0.3rem;
+/* Nom de colonne répété dans chaque cellule : visible seulement quand le
+   tableau est empilé ; aria-hidden, car les lecteurs d'écran annoncent déjà
+   l'en-tête de colonne. */
+.nom-colonne {
+  display: none;
+}
+
+/* Écran étroit : chaque ligne devient un bloc, sans défilement horizontal.
+   Les rôles ARIA explicites du gabarit gardent la sémantique de tableau,
+   que certains navigateurs perdent quand l'affichage des cellules change. */
+@media screen and (max-width: 48rem) {
+  .tableau-empilable,
+  .tableau-empilable caption,
+  .tableau-empilable tbody,
+  .tableau-empilable th,
+  .tableau-empilable td {
+    display: block;
+  }
+
+  .tableau-empilable caption {
+    padding-bottom: 0.75rem;
+  }
+
+  /* En-têtes de colonnes masqués visuellement, conservés pour les lecteurs
+     d'écran. */
+  .tableau-empilable thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .tableau-empilable tbody tr {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(4.75rem, 1fr));
+    gap: 0.35rem 0.5rem;
+    padding: 0.6rem 0.5rem;
+    border-bottom: 1px solid var(--separateur);
+  }
+
+  .tableau-empilable tbody tr.actuelle {
+    border: 1px solid color-mix(in srgb, var(--soleil) 55%, transparent);
+    border-radius: 0.6rem;
+  }
+
+  .tableau-empilable th,
+  .tableau-empilable td {
+    border: 0;
+    padding: 0;
+    white-space: normal;
+  }
+
+  .tableau-empilable tbody th {
+    grid-column: 1 / -1;
+    font-weight: 700;
+  }
+
+  .tableau-empilable td {
+    font-size: 1rem;
+  }
+
+  .tableau-empilable .nom-colonne {
+    display: block;
+    font-size: 0.8125rem;
+    color: var(--texte-doux);
   }
 }
 
@@ -662,10 +723,6 @@ legend {
 
   .lieu {
     margin: 0 0 2mm;
-  }
-
-  .defilement-tableau {
-    overflow: visible;
   }
 
   th,

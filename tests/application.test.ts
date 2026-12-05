@@ -131,6 +131,27 @@ describe('libellés de la règle de haute latitude (z04-002, z04-003, z04-011)',
   });
 });
 
+describe('tableaux sans défilement horizontal, lisibles empilés sur mobile', () => {
+  for (const [nom, rendu, colonnes] of [
+    ['Mois', () => ecranMois(etat()).html, 7],
+    ['Comparaison', () => ecranComparaison(etat()).html, 4],
+  ] as const) {
+    it(`${nom} : plus de zone de défilement, rôles de tableau explicites`, () => {
+      const h = rendu();
+      expect(h).not.toContain('defilement-tableau');
+      expect(h).toMatch(/<table[^>]*role="table"/);
+      expect(h).toMatch(/<th[^>]*scope="col"[^>]*role="columnheader"/);
+      expect(h).toMatch(/<th[^>]*scope="row"[^>]*role="rowheader"/);
+      expect(h).toMatch(/<td role="cell">/);
+    });
+    it(`${nom} : chaque cellule porte son nom de colonne, caché aux lecteurs d’écran`, () => {
+      const h = rendu();
+      const premiereLigne = h.split('<tbody')[1]!.split('</tr>')[0]!;
+      expect(premiereLigne.match(/<span class="nom-colonne" aria-hidden="true">/g)).toHaveLength(colonnes);
+    });
+  }
+});
+
 describe('écran Mois (z04-001, z04-004, z04-014, z04-015)', () => {
   it('plafond à Paris en juin : la note n’affirme pas que l’angle n’est pas atteint', () => {
     const t = texte(ecranMois(etat({ reglages: { applicationHauteLatitude: 'plafond' } })));

@@ -28,15 +28,15 @@ export function ecranMois(etat: Etat): Brut {
   let lendemain = false;
   const lignes = joursDuMois(mois).map((date) => {
     const h = calculerHoraires(etat.lieu, date, etat.reglages).horaires;
-    const cellules = COLONNES.map(([cle]) => {
+    const cellules = COLONNES.map(([cle, nom]) => {
       const x = h[cle];
       if (x.statut === 'estime') estimes = true;
       const apresMinuit = dateDansFuseau(x.arrondi, etat.lieu.fuseau) > date;
       if (apresMinuit) lendemain = true;
-      return html`<td>${formaterHeure(x.arrondi, etat.lieu.fuseau)}${x.statut === 'estime' ? html`<span aria-hidden="true">*</span><span class="visuellement-cache"> (estimé)</span>` : ''}${apresMinuit ? html`<span aria-hidden="true">+1</span><span class="visuellement-cache"> (le lendemain)</span>` : ''}</td>`;
+      return html`<td role="cell"><span class="nom-colonne" aria-hidden="true">${nom}</span>${formaterHeure(x.arrondi, etat.lieu.fuseau)}${x.statut === 'estime' ? html`<span aria-hidden="true">*</span><span class="visuellement-cache"> (estimé)</span>` : ''}${apresMinuit ? html`<span aria-hidden="true">+1</span><span class="visuellement-cache"> (le lendemain)</span>` : ''}</td>`;
     });
     const choisi = date === etat.date;
-    return html`<tr${choisi ? html` class="actuelle" aria-current="date"` : ''}><th scope="row">${formatJour.format(new Date(`${date}T12:00:00Z`))}${choisi ? html` <span class="marque-jour">(jour choisi)</span>` : ''}</th>${cellules}</tr>`;
+    return html`<tr role="row"${choisi ? html` class="actuelle" aria-current="date"` : ''}><th scope="row" role="rowheader">${formatJour.format(new Date(`${date}T12:00:00Z`))}${choisi ? html` <span class="marque-jour">(jour choisi)</span>` : ''}</th>${cellules}</tr>`;
   });
   const ajustements = resumeAjustements(etat.reglages);
   return html`<h1 tabindex="-1">Horaires de ${nomMois}</h1>
@@ -48,13 +48,11 @@ export function ecranMois(etat: Etat): Brut {
     <p class="erreur" id="erreur-mois"></p>
       <button type="button" data-action="imprimer">Imprimer le mois</button>
     </div>
-    <div class="defilement-tableau" tabindex="0" role="region" aria-labelledby="titre-mois">
-    <table class="tableau-mois">
+    <table class="tableau-mois tableau-empilable" role="table">
       <caption id="titre-mois">Horaires de prière de ${nomMois}, ${etat.lieu.nom}</caption>
-      <thead><tr><th scope="col">Jour</th>${COLONNES.map(([, nom]) => html`<th scope="col">${nom}</th>`)}</tr></thead>
-      <tbody>${lignes}</tbody>
+      <thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Jour</th>${COLONNES.map(([, nom]) => html`<th scope="col" role="columnheader">${nom}</th>`)}</tr></thead>
+      <tbody role="rowgroup">${lignes}</tbody>
     </table>
-    </div>
     ${estimes ? html`<p class="note">* Horaire estimé (règle de haute latitude ou zone polaire). Le détail du calcul de chaque jour indique la règle appliquée.</p>` : ''}
     ${lendemain ? html`<p class="note">+1 : l’horaire tombe après minuit, le lendemain.</p>` : ''}
     ${ajustements ? html`<p class="note">Ajustements appliqués : ${ajustements}.</p>` : ''}

@@ -27,19 +27,21 @@ export function ecranComparaison(etat: Etat): Brut {
     ${navigationDate(etat, 'comparaison')}
     <p>Chaque convention fixe la profondeur du Soleil sous l’horizon qui marque l’aube (Fajr) et la nuit (Isha). Les écarts se lisent par rapport à votre réglage actuel.</p>
     ${resumeAjustements(etat.reglages) ? html`<p class="note">Ajustements appliqués à toutes les méthodes : ${resumeAjustements(etat.reglages)}.</p>` : ''}
-    <div class="defilement-tableau" tabindex="0" role="region" aria-labelledby="titre-methodes">
-    <table class="tableau-methodes">
+    <table class="tableau-methodes tableau-empilable" role="table">
       <caption id="titre-methodes">Fajr et Isha selon la méthode, ${lieu.nom}</caption>
-      <thead><tr><th scope="col">Méthode</th><th scope="col">Fajr</th><th scope="col">Écart Fajr</th><th scope="col">Isha</th><th scope="col">Écart Isha</th></tr></thead>
-      <tbody>${lignes.map(
-        ({ cle, h }) => html`<tr${cle === actuelle ? html` class="actuelle"` : ''}>
-          <th scope="row">${METHODES[cle].nom}${cle === actuelle ? ' (réglage actuel)' : ''}</th>
-          <td>${cellule(h.fajr, lieu.fuseau)}</td><td>${ecart(h.fajr, reference.fajr)}</td>
-          <td>${cellule(h.isha, lieu.fuseau)}</td><td>${ecart(h.isha, reference.isha)}</td>
+      <thead role="rowgroup"><tr role="row">${['Méthode', 'Fajr', 'Écart Fajr', 'Isha', 'Écart Isha'].map((nom) => html`<th scope="col" role="columnheader">${nom}</th>`)}</tr></thead>
+      <tbody role="rowgroup">${lignes.map(
+        ({ cle, h }) => html`<tr role="row"${cle === actuelle ? html` class="actuelle"` : ''}>
+          <th scope="row" role="rowheader">${METHODES[cle].nom}${cle === actuelle ? ' (réglage actuel)' : ''}</th>
+          ${[
+            ['Fajr', cellule(h.fajr, lieu.fuseau)],
+            ['Écart Fajr', ecart(h.fajr, reference.fajr)],
+            ['Isha', cellule(h.isha, lieu.fuseau)],
+            ['Écart Isha', ecart(h.isha, reference.isha)],
+          ].map(([nom, valeur]) => html`<td role="cell"><span class="nom-colonne" aria-hidden="true">${nom}</span>${valeur}</td>`)}
         </tr>`,
       )}</tbody>
     </table>
-    </div>
     <h2>Asr selon l’école</h2>
     <p>École ${etat.reglages.asr === 'hanafite' ? 'hanafite (réglage actuel)' : 'chafiite (réglage actuel)'} : ${cellule(reference.asr, lieu.fuseau)}. École ${etat.reglages.asr === 'hanafite' ? 'chafiite' : 'hanafite'} : ${cellule(autreAsr, lieu.fuseau)}, soit ${ecart(autreAsr, reference.asr)}.</p>
     <h2>Application de la règle de haute latitude</h2>
