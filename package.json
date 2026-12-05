@@ -2,6 +2,7 @@
   "name": "course-du-soleil",
   "version": "0.1.0",
   "private": true,
+  "license": "CC0-1.0",
   "type": "module",
   "scripts": {
     "test": "vitest run",

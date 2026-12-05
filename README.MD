@@ -43,6 +43,12 @@ Les 294 tests de comparaison à l'IMCCE sont sautés sans le fichier de référe
 - Validation du moteur et de l'application : `docs/rapport-validation-moteur.md`, `docs/rapport-validation-application.md`
 - Contre-audit indépendant : `docs/rapport-contre-audit.md`
 
+## Licence
+
+Domaine public : [CC0 1.0 Universel](LICENSE). Chacun peut copier, modifier et réutiliser le projet, même commercialement, sans autorisation ni mention.
+
+Exception : la base des communes (`public/donnees/communes.json`) vient de l'API Géo et de l'IGN, sous [Licence Ouverte Etalab 2.0](https://www.etalab.gouv.fr/licence-ouverte-open-licence/) : la réutiliser impose de citer sa source, indiquée dans le fichier. Détail : `docs/sources-et-licences.md`.
+
 ---
 
 Date de création : 2026-12-05

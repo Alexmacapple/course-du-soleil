@@ -1,6 +1,10 @@
 # Sources et licences des données
 
-Inventaire des données tierces enregistrées dans le dépôt, à relire avant de le rendre public.
+Inventaire des données tierces enregistrées dans le dépôt.
+
+## Licence du projet
+
+Code, documentation, icônes et mesures publiées : CC0 1.0 Universel, domaine public (`LICENSE`, texte officiel de Creative Commons, identique à celui de GitHub), choix d'Alex du 2026-12-05. Exception : `public/donnees/communes.json` reste sous Licence Ouverte Etalab 2.0 (section suivante), qui impose de citer la source à chaque réutilisation.
 
 ## Données embarquées dans l'application
 
