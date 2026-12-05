@@ -16,7 +16,9 @@
 
 ## Goal 2 : application
 
-- [ ] Base des communes (INSEE, IGN) : source, licence, poids
-- [ ] PWA hors ligne : écrans Aujourd'hui, Calcul détaillé, Comparaison, Réglages, Mois
-- [ ] Contrôle d'accessibilité WCAG 2.2 AA sur le rendu réel
+- [x] Base des communes : API Géo (point de la mairie) et altimétrie IGN, Licence Ouverte 2.0, 35 014 communes, 2,5 Mo (706 Ko compressé)
+- [x] PWA hors ligne, cinq écrans : `docs/rapport-validation-application.md`
+- [x] Contrôle d'accessibilité sur rendu réel (accesslint, contrastes calculés, clavier)
+- [ ] Test VoiceOver de l'écran Aujourd'hui : attend l'accord explicite d'Alex
+- [ ] Contre-audit indépendant (Fable et ShipGuard), puis corrections
 - [ ] Création du dépôt GitHub public et de GitHub Pages (après accord d'Alex)

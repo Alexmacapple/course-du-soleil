@@ -98,5 +98,12 @@ Source : `docs/rapport-validation-moteur.md`.
 
 ## Points à vérifier au démarrage du goal 2
 
-- Poids réel de la base des communes, et source exacte de l'altitude (IGN).
+- Poids réel de la base des communes, et source exacte de l'altitude (IGN) : vérifié le 2026-12-05, voir ci-dessous.
 - Règle d'Isha du Ramadan pour Umm al-Qura (120 min) : documentée par PrayTimes seulement, absente d'adhan-js, non implémentée.
+
+## Contraintes découvertes pendant le goal 2 (2026-12-05)
+
+- Base des communes : API Géo `geo.api.gouv.fr` (point de la mairie, centre géométrique en repli) et altimétrie IGN `data.geopf.fr`, Licence Ouverte Etalab 2.0. 35 014 communes, 110 sans altitude (calcul au niveau de la mer, signalé à l'écran). Le centre géométrique est inutilisable en montagne (Chamonix : 1 816 m contre 1 036 m à la mairie).
+- Service worker : rechercher en cache avec `ignoreVary: true`, car un script de module envoie `Origin` et certains serveurs répondent `Vary: Origin`. Pas de `skipWaiting` : une nouvelle version attend la fermeture des onglets.
+- Routage par ancre : toute ancre interne (`#contenu`) est lue comme une route ; un lien interne doit déplacer le focus sans changer l'adresse.
+- Accesslint n'audite que le thème clair : les contrastes du thème sombre se vérifient à part (calcul WCAG des couples de couleurs).

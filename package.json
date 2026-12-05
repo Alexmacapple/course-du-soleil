@@ -5,7 +5,13 @@
   "type": "module",
   "scripts": {
     "test": "vitest run",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "icones": "node scripts/generer-icones.mjs",
+    "communes": "node scripts/construire-communes.mjs",
+    "build": "tsc --noEmit && vite build && node scripts/generer-service-worker.mjs",
+    "apercu": "vite preview --port 4173 --strictPort",
+    "test-negatif": "scripts/test-negatif.sh",
+    "mesures": "vitest run --config vitest.mesures.config.ts"
   },
   "devDependencies": {
     "adhan": "4.4.6",

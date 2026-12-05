@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'"
+    />
+    <meta name="description" content="Horaires de prière calculés sur l'appareil, pour toute latitude, avec le détail de chaque calcul." />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#0b5a4a" />
+    <title>Horaires de prière</title>
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="icon" href="./icones/icone.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="./icones/icone-180.png" />
+    <script type="module" src="/src/app/main.ts"></script>
+  </head>
+  <body>
+    <a class="lien-evitement" href="#contenu" data-action="aller-au-contenu">Aller au contenu</a>
+    <header class="entete">
+      <p class="nom-application">Horaires de prière</p>
+      <nav aria-label="Navigation principale">
+        <ul class="navigation">
+          <li><a href="#/" data-ecran="aujourdhui">Aujourd’hui</a></li>
+          <li><a href="#/comparaison" data-ecran="comparaison">Comparaison</a></li>
+          <li><a href="#/mois" data-ecran="mois">Mois</a></li>
+          <li><a href="#/reglages" data-ecran="reglages">Réglages</a></li>
+        </ul>
+      </nav>
+    </header>
+    <main id="contenu" tabindex="-1"></main>
+    <p id="annonce" class="visuellement-cache" role="status"></p>
+    <footer class="pied">
+      <p>Calcul effectué sur cet appareil, sans connexion. Astronomie : algorithmes de Jean Meeus, validés contre l’IMCCE (Observatoire de Paris). Communes : API Géo et altimétrie de l’IGN, Licence Ouverte Etalab 2.0.</p>
+    </footer>
+  </body>
+</html>
