@@ -112,14 +112,14 @@ Source : `docs/rapport-validation-moteur.md`.
 
 Prises par Claude pendant les corrections, réversibles, à confirmer par Alex.
 
-- Jour civil : le jour affiché est celui du fuseau du lieu. Le moteur choisit le jour astronomique dont le midi solaire tombe ce jour-là (Wallis-et-Futuna, UTC+12 à longitude ouest). Source : constat B2 du contre-audit Fable, r1-z01-001 de ShipGuard.
-- Asr quand le Soleil reste au ras de l'horizon (un jour par an au nord de 66,6°) : horaire estimé à la latitude la plus proche où la hauteur de l'Asr est atteinte, comme la règle polaire. Avant : exception et écran vide.
-- Correction d'altitude impossible (horizon abaissé jamais atteint, Tromsø à 1 000 m en mai) : horaire du niveau de la mer, sans mention « corrigé ».
-- Imsak : Fajr affiché moins 10 min, ajustement de Fajr compris ; pas d'ajustement propre à l'Imsak.
-- Isha d'Umm al-Qura : 90 min après le Maghrib affiché, corrigé de l'altitude.
-- Prochaine prière : un Isha de la veille qui tombe après minuit reste la prochaine prière tant qu'il n'est pas entré.
-- Fuseau d'un lieu saisi en coordonnées : jamais présélectionné, choix obligatoire. Le fuseau de la commune française la plus proche (moins de 300 km) est seulement proposé en tête de liste : ni la longitude ni la distance ne donnent l'heure légale (Jersey, à 25 km de la Manche, n'est pas à l'heure de Paris).
-- Saisie d'une date au clavier : appliquée à Entrée ou à la sortie du champ. Chrome relance la saisie du segment à chaque modification du DOM voisin, ce qui rendait la saisie impossible.
+- Jour civil : le jour affiché est celui du fuseau du lieu. Le moteur choisit le jour astronomique dont le midi solaire tombe ce jour-là (Wallis-et-Futuna, UTC+12 à longitude ouest). Source : constat B2 du contre-audit Fable, r1-z01-001 de ShipGuard. Confirmé par Alex le 2026-12-05.
+- Asr quand le Soleil reste au ras de l'horizon (un jour par an au nord de 66,6°) : horaire estimé à la latitude la plus proche où la hauteur de l'Asr est atteinte, comme la règle polaire. Avant : exception et écran vide. Confirmé par Alex le 2026-12-05.
+- Correction d'altitude impossible (horizon abaissé jamais atteint, Tromsø à 1 000 m en mai) : horaire du niveau de la mer, sans mention « corrigé ». Confirmé par Alex le 2026-12-05.
+- Imsak : Fajr affiché moins 10 min, ajustement de Fajr compris ; pas d'ajustement propre à l'Imsak. Confirmé par Alex le 2026-12-05.
+- Isha d'Umm al-Qura : 90 min après le Maghrib affiché, corrigé de l'altitude. Confirmé par Alex le 2026-12-05.
+- Prochaine prière : un Isha de la veille qui tombe après minuit reste la prochaine prière tant qu'il n'est pas entré. Confirmé par Alex le 2026-12-05.
+- Fuseau d'un lieu saisi en coordonnées : jamais présélectionné, choix obligatoire. Le fuseau de la commune française la plus proche (moins de 300 km) est seulement proposé en tête de liste : ni la longitude ni la distance ne donnent l'heure légale (Jersey, à 25 km de la Manche, n'est pas à l'heure de Paris). Confirmé par Alex le 2026-12-05.
+- Saisie d'une date au clavier : appliquée à Entrée ou à la sortie du champ. Chrome relance la saisie du segment à chaque modification du DOM voisin, ce qui rendait la saisie impossible. Confirmé par Alex le 2026-12-05.
 - Terres australes : Crozet en `Indian/Reunion` (UTC+4, source base tz) ; Îles Éparses en `Indian/Mayotte` (UTC+3, décret n° 2017-292, art. 4, lu dans une reproduction) ; Terre-Adélie placée à la base Dumont-d'Urville.
 - Données IMCCE de test : publication soumise à l'autorisation du LTE (Observatoire de Paris) d'après les mentions légales de l'IMCCE. Décision d'Alex du 2026-12-05 : fichier retiré du suivi Git, régénérable par script, tests IMCCE sautés en son absence. L'historique antérieur le contient encore : à purger avant publication (`docs/sources-et-licences.md`).
 - Mode par défaut à haute latitude : `plafond`, décision d'Alex du 2026-12-05 (remplace le choix initial Q4). Raison : en mode « si-inexistant », avec une méthode à 17° ou plus, Fajr ou Isha saute de 70 à 96 min d'un jour au suivant en métropole (mesure Fable, I5 ; Paris avec la Ligue islamique mondiale : Fajr 01:55 le 12 juin, 03:25 le 13). Conséquence acceptée : en été dans la moitié nord, Fajr et Isha affichés sont estimés même quand l'heure astronomique existe, y compris avec ISNA 15° (Paris le 21 juin : 28 min d'écart, Dunkerque 71 min). « Si-inexistant » reste disponible dans les réglages.
