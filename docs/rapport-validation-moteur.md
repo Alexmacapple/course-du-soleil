@@ -10,7 +10,7 @@ Date : 2026-12-05. Périmètre : `src/moteur/`, contre l'IMCCE et adhan-js, sur 
 
 - Suite complète : `npx vitest run`, 570 tests passés, code de sortie 0. `npx tsc --noEmit` : code de sortie 0.
 - Test négatif : `scripts/test-negatif.sh` fausse l'angle ISNA à 14°. La suite échoue alors sur 82 tests, et le script sort en 0 (falsification détectée). Le fichier faussé est restauré à l'identique, empreinte MD5 vérifiée.
-- Matrice lieu × date × contrôle : `docs/mesures/matrice-validation.csv` (546 lignes : moteur, référence, écart en secondes, statut).
+- Matrice lieu × date × contrôle : `docs/mesures/matrice-validation.csv` (546 lignes : moteur, référence, écart en secondes, statut). Elle contient les heures de l'IMCCE : hors dépôt public, régénérée en local par `scripts/matrice-validation.mesure.ts` (voir `docs/sources-et-licences.md`).
 - Synthèse chiffrée : `docs/mesures/synthese-validation.txt`, régénérée par `npx vitest run --config vitest.mesures.config.ts`.
 
 Les chiffres :
@@ -29,7 +29,7 @@ Les chiffres :
 
 ### Lever et coucher : centre du Soleil contre bord supérieur
 
-À ses instants de lever et de coucher, l'IMCCE place le centre du Soleil à −36,6′ : la réfraction seule, sans le demi-diamètre (`docs/mesures/altitude-aux-instants-imcce.txt`). Comparer le moteur à −50′ (bord supérieur) donne jusqu'à 193 s d'écart, et à −52,6′ jusqu'à 229 s (`docs/mesures/convention-horizon.txt`).
+À ses instants de lever et de coucher, l'IMCCE place le centre du Soleil à −36,6′ : la réfraction seule, sans le demi-diamètre (`docs/mesures/altitude-aux-instants-imcce.txt`, hors dépôt public, régénéré par `scripts/altitude-aux-instants-imcce.mesure.ts`). Comparer le moteur à −50′ (bord supérieur) donne jusqu'à 193 s d'écart, et à −52,6′ jusqu'à 229 s (`docs/mesures/convention-horizon.txt`).
 
 Décision : le test IMCCE compare le moteur à la même définition (−36,6′), ce qui valide le calcul. Chourouq et Maghrib gardent −50′, le bord supérieur, convention des horaires de prière, de Meeus et d'adhan-js. Chourouq et Maghrib sont donc plus tôt et plus tard que le « lever » et le « coucher » de l'IMCCE, de 1 à 3 minutes selon la latitude.
 

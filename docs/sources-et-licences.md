@@ -13,7 +13,8 @@ Inventaire des données tierces enregistrées dans le dépôt, à relire avant d
   - la page Miriade (https://ssp.imcce.fr/webservices/miriade/) ne donne aucune licence, seulement le remerciement « This research has made use of LTE's Miriade VO tool. » ; `ssp.imcce.fr/terms/` répond 404 ;
   - le service voisin OPALE du même laboratoire (LTE, ex-IMCCE) publie ses données sous Licence Ouverte 2.0, ce qui ne s'étend pas à Miriade.
   Décision d'Alex du 2026-12-05 : le fichier est retiré du suivi Git et ignoré (`.gitignore`). Il reste sur le poste de développement ; ailleurs, `node scripts/recuperer-references-imcce.mjs` le régénère. Sans lui, les 294 tests IMCCE sont sautés (affiché dans le résultat de Vitest), les 387 autres passent.
-  **Avant de publier** : les commits antérieurs à ce retrait contiennent encore le fichier. Le dépôt public doit partir d'un historique qui ne le contient pas (nouvel historique à partir de l'état courant, ou réécriture de l'historique), décision à prendre au moment de la publication.
+  Même traitement pour les deux mesures qui reproduisent des heures de l'IMCCE : `docs/mesures/matrice-validation.csv` et `docs/mesures/altitude-aux-instants-imcce.txt`, ignorés, régénérés par leurs scripts `scripts/*.mesure.ts` à partir du fichier ci-dessus. Les mesures publiées (`synthese-validation.txt`, `convention-horizon.txt`) ne donnent que des statistiques d'écart.
+  Historique : les trois fichiers ont été retirés de tout l'historique Git le 2026-12-05, avant la publication (sauvegarde de l'historique antérieur hors dépôt, sur le poste d'Alex).
 
 ## Dépendance de test
 

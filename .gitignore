@@ -6,3 +6,5 @@ visual-tests/
 .claude/
 # Réponses IMCCE : reproduction soumise à autorisation (docs/sources-et-licences.md)
 tests/references/imcce-2026.json
+docs/mesures/matrice-validation.csv
+docs/mesures/altitude-aux-instants-imcce.txt
