@@ -162,9 +162,10 @@ h1:focus {
   font-weight: 700;
 }
 
-.navigation a:hover {
-  text-decoration: underline;
-  text-decoration-color: var(--soleil);
+/* Le trait doré désigne seulement l'écran affiché ; le survol éclaire le
+   fond, pour ne jamais montrer deux traits à la fois. */
+.navigation a:not([aria-current='page']):hover {
+  background: color-mix(in srgb, var(--bandeau-texte) 10%, transparent);
 }
 
 .navigation a:focus-visible {
@@ -191,8 +192,9 @@ main {
   padding: 1rem;
 }
 
+/* Échelle des titres : chaque niveau au moins 1,25 fois le suivant. */
 h1 {
-  font-size: 1.6rem;
+  font-size: 2rem;
   line-height: 1.25;
   letter-spacing: -0.015em;
   text-wrap: balance;
@@ -200,14 +202,25 @@ h1 {
 }
 
 h2 {
-  font-size: 1.3rem;
+  font-size: 1.375rem;
   margin: 2.25rem 0 0.75rem;
   text-wrap: balance;
 }
 
 h3 {
-  font-size: 1.1rem;
+  font-size: 1.125rem;
   margin-top: 1.5rem;
+}
+
+/* Paragraphes sans mot isolé en dernière ligne ; les textes longs gardent
+   une mesure lisible même dans la colonne large. */
+p {
+  text-wrap: pretty;
+}
+
+.pied p,
+.resume-reglages {
+  max-width: 58ch;
 }
 
 .lieu-nom {
@@ -281,12 +294,34 @@ input[aria-invalid='true'] {
   border: 2px solid var(--mention);
 }
 
+/* Choix du mois et impression sur une ligne, l'aide et l'erreur dessous. */
 .actions-mois {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
+  display: grid;
+  grid-template-columns: minmax(9.5rem, 14rem) auto 1fr;
+  grid-template-areas:
+    'mois imprimer .'
+    'aide aide aide'
+    'erreur erreur erreur';
+  gap: 0.25rem 0.5rem;
   align-items: end;
   margin: 1rem 0;
+}
+
+.actions-mois .champ-date {
+  grid-area: mois;
+}
+
+.actions-mois [data-action='imprimer'] {
+  grid-area: imprimer;
+}
+
+.actions-mois .aide {
+  grid-area: aide;
+  font-size: 0.875rem;
+}
+
+.actions-mois .erreur {
+  grid-area: erreur;
 }
 
 /* Barre du jour : date, précédent, suivant, puis aujourd'hui, dans l'ordre du
@@ -317,7 +352,8 @@ input[aria-invalid='true'] {
 
 .navigation-date [data-action='aujourdhui'] {
   grid-area: aujourdhui;
-  justify-self: end;
+  justify-self: start;
+  margin-left: 0.5rem;
 }
 
 .navigation-date .aide {
@@ -339,6 +375,23 @@ input[aria-invalid='true'] {
       'erreur erreur'
       'precedent suivant'
       'aujourdhui aujourdhui';
+  }
+
+  .navigation-date {
+    align-items: stretch;
+  }
+
+  .navigation-date [data-action='aujourdhui'] {
+    margin-left: 0;
+  }
+
+  .actions-mois {
+    grid-template-columns: 1fr;
+    grid-template-areas:
+      'mois'
+      'aide'
+      'erreur'
+      'imprimer';
   }
 
   .navigation-date button {
